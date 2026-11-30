@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { BookOpen, Github, Linkedin, Package, Rss, Twitter } from 'lucide-react';
+import { BookOpen, Package, Rss } from 'lucide-react';
+import { Github, Linkedin, Twitter } from './ui/brandIcons';
 import { ReaderSettingsLauncher } from './AccessibilityPanelClient';
 import { Eyebrow } from './ui/Eyebrow';
 import { IntentLink } from './ui/IntentLink';

@@ -266,7 +266,9 @@ describe('the pre-paint gate, once the page is up', () => {
   // what the browser's :focus-visible heuristic decides for this focus: true
   // after a key or a script, false after a pointer press
   const focusAs = (el: HTMLElement, focusVisible: boolean) => {
-    el.matches = (selector: string) => (selector === ':focus-visible' ? focusVisible : Element.prototype.matches.call(el, selector));
+    const matches = (selector: string) => (selector === ':focus-visible' ? focusVisible : Element.prototype.matches.call(el, selector));
+    // TypeScript 6 types matches() as tag-name type guards too; this stand-in answers the string form only
+    el.matches = matches as typeof el.matches;
     el.focus();
   };
 

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { Github, Linkedin, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { Github, Linkedin } from './ui/brandIcons';
 import { useEffect, useRef, useState, type AnimationEvent, type CSSProperties, type FocusEvent } from 'react';
 import { usePathname } from 'next/navigation';
 import { SearchDialog } from './SearchDialog';
