@@ -27,6 +27,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('next/font/google', () => ({
   Manrope: () => ({ variable: 'font-sans' }),
   JetBrains_Mono: () => ({ variable: 'font-mono' }),
+  Newsreader: () => ({ variable: 'font-display' }),
 }));
 vi.mock('@vercel/analytics/next', () => ({ Analytics: () => null }));
 vi.mock('@vercel/speed-insights/next', () => ({ SpeedInsights: () => null }));

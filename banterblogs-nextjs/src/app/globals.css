@@ -53,22 +53,28 @@
   /* The page-title role (text-heading-48) steps with the viewport; so do
      the display roles (text-display-72 on /show, text-display-32 in the
      landing's hero panel). */
-  --type-heading-48: 1.75rem;
-  --leading-heading-48: 1.08;
+  --type-heading-48: 2rem;
+  --leading-heading-48: 1.06;
   --type-display-72: 3rem;
   --type-display-32: 1.375rem;
+
+  /* The disk's light, carried inside: the white-hot inner edge, and the warm
+     grey a lit stroke takes in place of the neutral one. */
+  --ember-hot: 30 100% 68%;
+  --lit: 30 28% 84%;
 }
 
 @media (min-width: 640px) {
   :root {
-    --type-heading-48: 2.25rem;
-    --leading-heading-48: 1.05;
+    --type-heading-48: 2.75rem;
+    --leading-heading-48: 1.03;
   }
 }
 
 @media (min-width: 768px) {
   :root {
-    --type-heading-48: 3rem;
+    --type-heading-48: 3.75rem;
+    --leading-heading-48: 1;
     --type-display-72: 4.5rem;
     --type-display-32: 2rem;
   }
@@ -144,18 +150,20 @@ html {
      horizon sits behind the bar with no seam where <main> begins */
   inset: calc(-1 * var(--site-header-height)) 0 0;
   pointer-events: none;
-  opacity: 0.2;
-  /* three tiled speck layers (prime-ish offsets break the lattice) and one
-     quiet accretion horizon behind the header: the landing's starfield and
-     disk glow carrying through every interior page. The horizon is sized in
-     rem so a long page does not stretch it. */
+  /* The landing's disk is the light every interior page is lit by: three
+     tiled speck layers (prime-ish offsets break the lattice), one 160px tile
+     of warm film grain, and the accretion horizon behind the header as a hot
+     inner band over a wide ember falloff. Both glows are sized in rem so a
+     long page does not stretch them. Each layer carries its own alpha. */
   background-image:
-    radial-gradient(circle 1px at 31px 47px, hsl(0 0% 100% / 0.9) 99%, transparent 100%),
-    radial-gradient(circle 1px at 149px 173px, hsl(0 0% 100% / 0.7) 99%, transparent 100%),
-    radial-gradient(circle 1.5px at 233px 89px, hsl(30 40% 92% / 0.85) 99%, transparent 100%),
-    radial-gradient(ellipse 60rem 22rem at 50% -8rem, hsl(var(--primary) / 0.5), transparent 70%);
-  background-size: 293px 271px, 359px 331px, 457px 419px, auto;
-  background-repeat: repeat, repeat, repeat, no-repeat;
+    radial-gradient(circle 1px at 31px 47px, hsl(0 0% 100% / 0.18) 99%, transparent 100%),
+    radial-gradient(circle 1px at 149px 173px, hsl(0 0% 100% / 0.14) 99%, transparent 100%),
+    radial-gradient(circle 1.5px at 233px 89px, hsl(30 40% 92% / 0.17) 99%, transparent 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .94 0 0 0 0 .86 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 44rem 7rem at 50% -2.5rem, hsl(var(--ember-hot) / 0.32), transparent 72%),
+    radial-gradient(ellipse 84rem 30rem at 50% -11rem, hsl(var(--primary) / 0.3), transparent 70%);
+  background-size: 293px 271px, 359px 331px, 457px 419px, 160px 160px, auto, auto;
+  background-repeat: repeat, repeat, repeat, repeat, no-repeat, no-repeat;
   mix-blend-mode: screen;
 }
 
@@ -265,7 +273,7 @@ html {
   content: "";
   position: absolute;
   /* Bleeds well past the rail on both sides so the gradient never terminates
-     in a visible vertical edge; the hero section's overflow-hidden clips it,
+     in a visible vertical edge; the hero stage's overflow-hidden clips it,
      so this cannot introduce horizontal scroll. */
   inset: -1.5rem -8rem -1.5rem -8rem;
   z-index: -1;
@@ -304,6 +312,13 @@ html {
   .group\/hero:has([data-scene-stage="live"]) .hero-scrim-strong {
     opacity: 0;
   }
+}
+
+/* The landing's scroll track (GalacticHero, scrollPath.ts): one screen as
+   served and under the poster; the live scene arms it from the top of the
+   page, where the added length lands below the fold. */
+.group\/hero:has([data-scroll-track="on"]) {
+  height: calc(var(--landing-track-length) * 100svh);
 }
 
 .galactic-rail-link::after {
@@ -476,6 +491,24 @@ html[data-motion="on"] [data-scene-stage="fading"] {
   }
 }
 
+/* The landing's header is transparent over the scene. Its closing section
+   (components/galactic/LandingClose.tsx) opens with this bar, a near-opaque
+   surface at the landing header's height: it sticks under the header for as
+   long as the section is on screen. No blur: glass is for the header alone. */
+:root {
+  --landing-header-height: 72px;
+}
+
+.landing-close-bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--landing-header-height);
+  background: hsl(var(--background) / 0.94);
+  box-shadow: inset 0 -1px 0 hsl(var(--border) / 0.6);
+  pointer-events: none;
+}
+
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .site-header::before,
@@ -587,7 +620,12 @@ html[data-motion="on"] [data-reveal="pending"]:focus-within {
 .card-surface {
   position: relative;
   background-color: hsl(var(--card));
-  box-shadow: inset 0 0 0 1px hsl(var(--foreground) / 0.06);
+  /* lit from above, as the page is: ember falling in from the top edge and
+     a warm highlight along it */
+  background-image: radial-gradient(120% 85% at 50% -32%, hsl(var(--primary) / 0.1), transparent 64%);
+  box-shadow:
+    inset 0 0 0 1px hsl(var(--foreground) / 0.06),
+    inset 0 1px 0 hsl(var(--lit) / 0.12);
   transition: background-color var(--duration-enter) var(--ease-strong-out);
 }
 
@@ -657,7 +695,7 @@ html[data-motion="on"] [data-reveal="pending"]:focus-within {
   }
 
   .card-depth:hover .rv .h {
-    stroke: hsl(var(--primary));
+    stroke: hsl(var(--ember-hot));
     transition-duration: var(--duration-hover);
   }
 
@@ -681,7 +719,7 @@ html[data-motion="on"] [data-reveal="pending"]:focus-within {
 }
 
 .card-depth:focus-visible .rv .h {
-  stroke: hsl(var(--primary));
+  stroke: hsl(var(--ember-hot));
 }
 
 /* the same for a card whose focus lands on its stretched CardLink */
@@ -692,7 +730,7 @@ html[data-motion="on"] [data-reveal="pending"]:focus-within {
 }
 
 .card-depth:has(.card-link:focus-visible) .rv .h {
-  stroke: hsl(var(--primary));
+  stroke: hsl(var(--ember-hot));
 }
 
 /* ListRow (components/ui/ListRow.tsx), the /show row: its hairline is a 1px
@@ -773,31 +811,54 @@ a.list-row:hover .row-arrow {
 }
 
 .rv .l {
-  stroke: hsl(var(--foreground) / 0.2);
+  stroke: hsl(var(--lit) / 0.22);
 }
 
 .rv .k {
-  stroke: hsl(var(--foreground) / 0.56);
+  stroke: hsl(var(--lit) / 0.6);
 }
 
 .rv .d {
   fill: none;
-  stroke: hsl(var(--foreground) / 0.6);
+  stroke: hsl(var(--lit) / 0.62);
   stroke-linecap: square;
   shape-rendering: crispEdges;
 }
 
-.rv .h {
-  stroke: hsl(var(--foreground) / 0.8);
-  transition: stroke var(--duration-enter) var(--ease-strong-out);
-}
-
+/* the accent shape is a banked ember at rest and full ember for the newest
+   phase and on a figure; the pointer and keyboard focus heat it to the
+   disk's inner edge */
+.rv .h,
 .rv .d.h {
-  stroke: hsl(var(--foreground) / 0.86);
+  stroke: hsl(var(--primary) / 0.62);
+  transition: stroke var(--duration-enter) var(--ease-strong-out);
 }
 
 .rv[data-accent="on"] .h {
   stroke: hsl(var(--primary));
+}
+
+/* Scroll-revealed and first-load cards draw their picture in from the left,
+   under the card's own rise. */
+@keyframes rv-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+html[data-motion="on"] [data-reveal="pending"] .rv {
+  clip-path: inset(0 100% 0 0);
+}
+
+html[data-motion="on"] [data-reveal="shown"] .rv {
+  clip-path: inset(0);
+  transition: clip-path var(--duration-reveal) var(--ease-strong-out);
+  transition-delay: calc(var(--reveal-i, 0) * var(--stagger-item) + var(--duration-fast));
+}
+
+html[data-motion="on"][data-entrance] [data-entrance-item] .rv {
+  animation: rv-wipe var(--duration-reveal) var(--ease-strong-out) both;
+  animation-delay: calc(var(--entrance-items-after) * var(--stagger-group) + var(--entrance-i, 0) * var(--stagger-item) + var(--duration-fast));
 }
 
 /* Live-state dot (components/motion/LivePulse.tsx): a ring that loops only

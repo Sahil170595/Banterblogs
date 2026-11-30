@@ -22,6 +22,7 @@ import { ENTRANCE_ATTRIBUTE, MOTION_ATTRIBUTE, MOTION_GATE_SCRIPT, MOTION_GATE_S
 vi.mock('next/font/google', () => ({
   Manrope: () => ({ variable: 'font-sans' }),
   JetBrains_Mono: () => ({ variable: 'font-mono' }),
+  Newsreader: () => ({ variable: 'font-display' }),
 }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/reports',

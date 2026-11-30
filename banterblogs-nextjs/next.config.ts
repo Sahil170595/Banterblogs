@@ -73,8 +73,10 @@ const LANDING_ART_DIRS = ['poster', 'video'];
 
 // Unimported CSS, in bytes, worth one extra stylesheet request (Turbopack's
 // default is 20000, which kept a 15 KB demo stylesheet merged into the
-// reading chunk shared by every report).
-const CSS_REQUEST_COST_BYTES = 4000;
+// reading chunk shared by every report). Above the three faces' own
+// @font-face rules (4,998 bytes with the title face), which otherwise split
+// from the global sheet into a second render-blocking request on every page.
+const CSS_REQUEST_COST_BYTES = 5500;
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: Object.fromEntries(CATALOG_ROUTES.map((route) => [route, [...PROJECT_FILES, ...REPORT_FILES]])),

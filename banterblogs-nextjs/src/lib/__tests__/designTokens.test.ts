@@ -145,22 +145,25 @@ describe('type roles', () => {
     expect(options.fontWeight).toBe(weight);
   });
 
-  it('steps the page title from 28px on phones through 36px to 48px on desktop, at -0.03em and 540', () => {
+  // 2026-11 design pass: the title roles moved to the serif title face, a
+  // step larger (the role keeps its R1 name), at the weight and tracking a
+  // display serif wants
+  it('steps the page title from 32px on phones through 44px to 60px on desktop, at -0.02em and 420', () => {
     const [size, options] = fontSize['heading-48'];
     expect(size).toBe('var(--type-heading-48)');
-    // Manrope is variable (200-800), so 540 renders as 540, not a snapped 500 or 600
-    expect(options).toEqual({ lineHeight: 'var(--leading-heading-48)', letterSpacing: '-0.03em', fontWeight: '540' });
+    // Newsreader is variable (200-800), so 420 renders as 420, not a snapped 400
+    expect(options).toEqual({ lineHeight: 'var(--leading-heading-48)', letterSpacing: '-0.02em', fontWeight: '420' });
     const at = (query: string | null) => {
       const scope = query ? new RegExp(`@media \\(min-width: ${query}\\) \\{\\s*:root \\{([^}]*)\\}`).exec(css)?.[1] : /:root \{([^}]*--type-heading-48[^}]*)\}/.exec(css)?.[1];
       return rem(/--type-heading-48:\s*([\d.]+rem)/.exec(scope ?? '')?.[1] ?? 'NaN');
     };
-    expect([at(null), at('640px'), at('768px')]).toEqual([28, 36, 48]);
+    expect([at(null), at('640px'), at('768px')]).toEqual([32, 44, 60]);
   });
 
   it('names the /show display at the page-title weight: 48px on phones, 72px from md', () => {
     const [size, options] = fontSize['display-72'];
     expect(size).toBe('var(--type-display-72)');
-    expect(options).toEqual({ lineHeight: '0.95', letterSpacing: '-0.04em', fontWeight: '540' });
+    expect(options).toEqual({ lineHeight: '0.95', letterSpacing: '-0.03em', fontWeight: '420' });
     const at = (query: string | null) => {
       const scope = query ? new RegExp(`@media \\(min-width: ${query}\\) \\{\\s*:root \\{([^}]*)\\}`).exec(css)?.[1] : /:root \{([^}]*--type-display-72[^}]*)\}/.exec(css)?.[1];
       return rem(/--type-display-72:\s*([\d.]+rem)/.exec(scope ?? '')?.[1] ?? 'NaN');

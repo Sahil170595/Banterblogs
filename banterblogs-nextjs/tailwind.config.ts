@@ -2,12 +2,18 @@ import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 
 const MONO_STACK = ["var(--font-mono)", "ui-monospace", "monospace"];
+const DISPLAY_STACK = ["var(--font-display)", "Georgia", "serif"];
+const TITLE_ROLE = { fontFamily: DISPLAY_STACK.join(", ") };
 
-// The parts of the two label roles a fontSize entry cannot carry.
+// The parts of a role a fontSize entry cannot carry: the labels' figures and
+// case, and the title face on the three title roles.
 const labelRoles = plugin(({ addUtilities }) => {
   addUtilities({
     ".text-label-13": { fontVariantNumeric: "tabular-nums" },
     ".text-label-12-mono": { fontFamily: MONO_STACK.join(", "), textTransform: "uppercase" },
+    ".text-heading-48": TITLE_ROLE,
+    ".text-display-72": TITLE_ROLE,
+    ".text-display-32": TITLE_ROLE,
   });
 });
 
@@ -78,9 +84,9 @@ const config: Config = {
       // the page lede; label-13 sets tabular figures and label-12-mono is
       // the one mono eyebrow (labelRoles below).
       fontSize: {
-        "display-72": ["var(--type-display-72)", { lineHeight: "0.95", letterSpacing: "-0.04em", fontWeight: "540" }],
-        "display-32": ["var(--type-display-32)", { lineHeight: "var(--leading-heading-48)", letterSpacing: "-0.03em", fontWeight: "540" }],
-        "heading-48": ["var(--type-heading-48)", { lineHeight: "var(--leading-heading-48)", letterSpacing: "-0.03em", fontWeight: "540" }],
+        "display-72": ["var(--type-display-72)", { lineHeight: "0.95", letterSpacing: "-0.03em", fontWeight: "420" }],
+        "display-32": ["var(--type-display-32)", { lineHeight: "var(--leading-heading-48)", letterSpacing: "-0.02em", fontWeight: "420" }],
+        "heading-48": ["var(--type-heading-48)", { lineHeight: "var(--leading-heading-48)", letterSpacing: "-0.02em", fontWeight: "420" }],
         "heading-32": ["2rem", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "560" }],
         "heading-24": ["1.5rem", { lineHeight: "1.3333", letterSpacing: "-0.02em", fontWeight: "560" }],
         "heading-20": ["1.25rem", { lineHeight: "1.375", letterSpacing: "-0.015em", fontWeight: "560" }],

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { JetBrains_Mono, Manrope } from "next/font/google";
+import { JetBrains_Mono, Manrope, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -15,6 +15,11 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-sans" });
+// The title face: page titles only (the heading-48 and display roles), with
+// its optical-size axis so a 60px title draws from the display cut. Preloaded
+// like the others; the metric-matched fallback keeps its swap from moving the
+// title (the late, unpreloaded display face R7 retired did move it).
+const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-display", axes: ["opsz"] });
 // Fallbacks with JetBrains Mono's 0.6em advance, so its swap moves nothing;
 // the automatic fallback is Arial-metric (pinned by monoFallback.test.ts).
 // Still preloaded: without the preload a late swap reflowed the landing's
@@ -107,7 +112,7 @@ export default function RootLayout({
             reduced motion) every animated element renders at rest */}
         <script id={MOTION_GATE_SCRIPT_ID} dangerouslySetInnerHTML={{ __html: MOTION_GATE_SCRIPT }} />
       </head>
-      <body className={`${manrope.variable} ${jetbrainsMono.variable} min-h-screen bg-background text-foreground antialiased`}>
+      <body className={`${manrope.variable} ${jetbrainsMono.variable} ${newsreader.variable} min-h-screen bg-background text-foreground antialiased`}>
         {/* WCAG 2.4.1: let keyboard users bypass the header on every page. */}
         <a
           href="#main-content"

@@ -203,14 +203,15 @@ describe('report reading type', () => {
     expect(value(drawing, 'height')).toBe('100%');
   });
 
-  it('sets the title in the page-title role every interior page uses: its size token, 540 weight, -0.03em', () => {
+  it('sets the title in the page-title role every interior page uses: its face, size token, 420 weight, -0.02em', () => {
     const base = declarationsOf(baseRules, '.report-title');
+    expect(value(base, 'font-family')).toBe('var(--font-display), Georgia, serif');
     expect(value(base, 'font-size')).toBe(TITLE_TOKEN);
     expect(value(base, 'line-height')).toBe('var(--leading-heading-48)');
-    expect([titleToken(null), titleToken('768px')]).toEqual([28, 48]);
+    expect([titleToken(null), titleToken('768px')]).toEqual([32, 60]);
     expect(declarationsOf(desktopRules, '.report-title')).toBe('');
-    expect(value(base, 'font-weight')).toBe('540');
-    expect(value(base, 'letter-spacing')).toBe('-0.03em');
+    expect(value(base, 'font-weight')).toBe('420');
+    expect(value(base, 'letter-spacing')).toBe('-0.02em');
   });
 });
 
