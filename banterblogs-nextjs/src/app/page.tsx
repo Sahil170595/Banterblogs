@@ -4,6 +4,7 @@ import { LandingClose } from '@/components/galactic/LandingClose';
 import { landingJsonLd } from '@/components/galactic/landingJsonLd';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { MEASUREMENTS, REPORTS } from '@/lib/constants';
+import { jsonLdMarkup } from '@/lib/jsonLd';
 
 // Landing: the galactic center. The black hole is Chimera; the nine orbiting
 // systems are the repos. Where the live scene runs, the hero is a scroll
@@ -22,7 +23,7 @@ export default function LandingPage() {
     <ErrorBoundary>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(landingJsonLd()) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(landingJsonLd()) }}
       />
       <GalacticHero />
       <LandingClose />

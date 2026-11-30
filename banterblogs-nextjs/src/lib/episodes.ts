@@ -1,6 +1,5 @@
 import fs from "fs";
 import path from "path";
-import matter from "gray-matter";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
@@ -10,6 +9,8 @@ import rehypeStringify from "rehype-stringify";
 import GithubSlugger from "github-slugger";
 import type { Element, ElementContent, Root, RootContent } from "hast";
 import { REVEAL_TARGET } from "@/components/motion/revealObserver";
+import { parseFrontMatter } from "./frontMatter";
+import { isSafeUrl } from "./safeUrl";
 
 export type EpisodePlatform = "banterpacks" | "chimera" | "benchmark" | "unknown";
 
@@ -265,10 +266,29 @@ export function labelScrollRegions(tree: Root, documentName?: string): void {
   visit(tree);
 }
 
+const URL_PROPERTIES = ["href", "src"] as const;
+
+// remark-rehype drops raw HTML but passes any link scheme through; the
+// markdown is synced in from other repositories, so a javascript: address
+// would be a live link here.
+function rehypeSafeUrls() {
+  const visit = (node: Root | ElementContent) => {
+    if (node.type === "element") {
+      for (const name of URL_PROPERTIES) {
+        const value = node.properties[name];
+        if (typeof value === "string" && !isSafeUrl(value)) delete node.properties[name];
+      }
+    }
+    if ("children" in node) node.children.forEach((child) => visit(child as ElementContent));
+  };
+  return (tree: Root) => visit(tree);
+}
+
 // rehype-slug runs before the reading-surface step, so ids never shift.
 const markdownProcessor = remark()
   .use(remarkGfm)
   .use(remarkRehype, { allowDangerousHtml: false })
+  .use(rehypeSafeUrls)
   .use(rehypeSlug)
   .use(rehypeHighlight)
   .use(rehypeReadingSurface)
@@ -556,7 +576,7 @@ async function processEpisodeFile(
   platform: EpisodePlatform,
   originalId?: number,
 ): Promise<Episode> {
-  const { content, data } = matter(fileContents);
+  const { content, data } = parseFrontMatter(fileContents);
   const metadata = resolveEpisodeMetadata(data ?? {}, content, id, platform, originalId);
 
   // The episode page renders the title as its <h1> and reveals the body's

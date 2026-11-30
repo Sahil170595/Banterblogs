@@ -10,6 +10,8 @@ import { ReportTocMobile, ReportTocSidebar } from '@/components/reports/ReportTo
 import { ReportEnd } from '@/components/reports/reportEnd';
 import { NAV_BACK, NAV_FORWARD } from '@/components/reports/ReportTransitions';
 import { IntentLink } from '@/components/ui/IntentLink';
+import { jsonLdMarkup } from '@/lib/jsonLd';
+import { reportsEnabled } from '@/lib/serverEnv';
 import { reportIdentity } from '@/components/reports/reportIdentity';
 import { computeContentStats } from '@/lib/episodes';
 import { reportFigure } from '@/lib/reports/figures';
@@ -47,8 +49,7 @@ export function generateStaticParams() {
 
 
 export default async function ReportDetail({ params }: { params: Promise<{ id: string }> }) {
-  const reportsEnabled = process.env.REPORTS_ENABLED !== 'false';
-  if (!reportsEnabled) {
+  if (!reportsEnabled()) {
     notFound();
   }
 
@@ -122,7 +123,7 @@ export default async function ReportDetail({ params }: { params: Promise<{ id: s
           {frontMatter && <ReportDetails frontMatter={frontMatter} />}
         </div>
 
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(reportJsonLd({ id, title, description: meta.description })) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdMarkup(reportJsonLd({ id, title, description: meta.description })) }} />
 
         {/* ── The column (hero, phone contents, body) beside the contents rail ── */}
         <div className="report-layout">

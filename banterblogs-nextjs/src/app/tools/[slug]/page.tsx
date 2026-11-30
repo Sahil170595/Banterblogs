@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ToolPage } from '@/components/ToolPage';
+import { jsonLdMarkup } from '@/lib/jsonLd';
 import { toolJsonLd } from '@/lib/toolJsonLd';
 import { TOOLS, toolBySlug } from '@/lib/tools';
 
@@ -39,7 +40,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(toolJsonLd(tool)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdMarkup(toolJsonLd(tool)) }}
       />
       <ToolPage tool={tool} />
     </>
