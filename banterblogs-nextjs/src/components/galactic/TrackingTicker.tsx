@@ -1,8 +1,9 @@
 import { blackbodyToRGB } from './blackbody';
 import type { StarSystemDef } from './systems';
 
-// Bottom-left observatory readout: cycles through the nine systems so a
-// passive visitor learns the whole atlas without interacting. Timer-driven,
+// Bottom-left atlas readout: cycles through the nine systems so a passive
+// visitor learns the whole atlas without interacting (below the top of the
+// page the scroll tour picks the system instead). Timer-driven,
 // NOT transit-driven — real front-crossings cluster and gap (periods run
 // ~18s to ~55s), so a physical trigger can't deliver "all nine, one by one".
 // The tether to the scene is the featured star's label/orbit glow instead.

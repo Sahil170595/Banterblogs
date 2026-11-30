@@ -14,18 +14,44 @@ import {
   createWarmupGate,
   sceneTimeRate,
 } from './sceneOpening';
+import {
+  CAMERA_HOME,
+  CAMERA_TARGET,
+  HOME_POSE,
+  cameraPoseAt,
+  driftAxis,
+  poseOffset,
+  type CameraPose,
+  type ProgressSignal,
+} from './scrollPath';
 import { StarSystems } from './StarSystems';
 import { Starfield } from './Starfield';
 import type { GalacticSelection } from './systems';
 
-// Camera rig: slow ambient drift + pointer parallax, eased. The camera looks
-// at the black hole, so it sits at the centre of every viewport.
+// Camera rig: the scroll tour's path around the hole (scrollPath.ts), plus a
+// slow ambient drift and pointer parallax, eased. The camera looks at the
+// black hole, so it sits at the centre of every viewport.
 
-const CAMERA_BASE = new THREE.Vector3(0, 6, 28.5);
-const TARGET_OFFSET = new THREE.Vector3(3, 0, 0);
+const CAMERA_BASE = new THREE.Vector3(...CAMERA_HOME);
+const TARGET_OFFSET = new THREE.Vector3(...CAMERA_TARGET);
+const HOME_OFFSET = poseOffset(HOME_POSE);
 // pointer parallax reach, world units at full deflection
 const PARALLAX_X = 1.6;
 const PARALLAX_Y = 1.0;
+// ambient drift: rates (rad per scene second) and reach (world units)
+const DRIFT_X_RATE = 0.05;
+const DRIFT_X_REACH = 2.2;
+const DRIFT_Y_RATE = 0.033;
+const DRIFT_Y_REACH = 1.1;
+// drift and parallax easing (1/s)
+const DRIFT_DAMPING = 1.2;
+// the scroll path's easing (1/s): the camera trails the scroll by ~0.3 s
+const SCROLL_DAMPING = 3.5;
+// the longest step the path eases over: after a held (demand) loop, the
+// next frame's delta spans the whole pause and would snap the camera
+const MAX_SCROLL_STEP_S = 0.1;
+// a pose this close to the path, in radians and world units, is on it
+const POSE_SETTLED = 1e-4;
 // adaptive resolution: step down when the GPU can't hold framerate
 const DPR_MAX = 1.75;
 const DPR_MIN = 1;
@@ -34,24 +60,54 @@ const DPR_MIN = 1;
 const SCENE_CLOCK_PRIORITY = -1;
 const MS_PER_SECOND = 1000;
 
-// Every mover reads scene time (clock.elapsedTime, set by SceneClock), never
-// the frame delta, so a held clock holds the whole frame. At scene time 0 the
-// camera rests at CAMERA_BASE: the frame the poster is a still of.
-function CameraRig() {
-  const { camera, pointer } = useThree();
+// Every ambient mover reads scene time (clock.elapsedTime, set by
+// SceneClock), never the frame delta, so a held clock holds the whole frame.
+// At scene time 0 and the top of the page the camera rests at CAMERA_BASE:
+// the frame the poster is a still of. The scroll path alone runs on real
+// frame time, so the camera answers the reader while the clock is held
+// ("Pause motion", an open card), drawing frames on demand until it settles.
+function CameraRig({ scrollProgress }: { scrollProgress: ProgressSignal }) {
+  const { camera, pointer, invalidate } = useThree();
   const look = useRef(new THREE.Vector3().copy(TARGET_OFFSET));
   const lastSceneTime = useRef(0);
+  const pose = useRef<CameraPose>({ ...HOME_POSE });
+  const goal = useRef<CameraPose>({ ...HOME_POSE });
+  const offset = useRef<[number, number, number]>([0, 0, 0]);
+  // drift and parallax, along the drift axis and world y
+  const drift = useRef({ x: 0, y: 0 });
 
-  useFrame(({ clock }) => {
+  useEffect(() => scrollProgress.subscribe(() => invalidate()), [scrollProgress, invalidate]);
+
+  useFrame(({ clock }, frameDelta) => {
     const t = clock.elapsedTime;
     const sceneDelta = t - lastSceneTime.current;
     lastSceneTime.current = t;
-    const driftX = Math.sin(t * 0.05) * 2.2;
-    const driftY = Math.sin(t * 0.033) * 1.1;
 
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, CAMERA_BASE.x + driftX + pointer.x * PARALLAX_X, 1.2, sceneDelta);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, CAMERA_BASE.y + driftY - pointer.y * PARALLAX_Y, 1.2, sceneDelta);
-    camera.position.z = CAMERA_BASE.z;
+    const step = Math.min(frameDelta, MAX_SCROLL_STEP_S);
+    const target = cameraPoseAt(scrollProgress.value, goal.current);
+    const current = pose.current;
+    current.azimuth = THREE.MathUtils.damp(current.azimuth, target.azimuth, SCROLL_DAMPING, step);
+    current.elevation = THREE.MathUtils.damp(current.elevation, target.elevation, SCROLL_DAMPING, step);
+    current.distance = THREE.MathUtils.damp(current.distance, target.distance, SCROLL_DAMPING, step);
+    const settled =
+      Math.abs(current.azimuth - target.azimuth) < POSE_SETTLED &&
+      Math.abs(current.elevation - target.elevation) < POSE_SETTLED &&
+      Math.abs(current.distance - target.distance) < POSE_SETTLED;
+    if (settled) Object.assign(current, target);
+    else invalidate();
+
+    const sway = drift.current;
+    sway.x = THREE.MathUtils.damp(sway.x, Math.sin(t * DRIFT_X_RATE) * DRIFT_X_REACH + pointer.x * PARALLAX_X, DRIFT_DAMPING, sceneDelta);
+    sway.y = THREE.MathUtils.damp(sway.y, Math.sin(t * DRIFT_Y_RATE) * DRIFT_Y_REACH - pointer.y * PARALLAX_Y, DRIFT_DAMPING, sceneDelta);
+
+    // the base plus the pose's change from home: exactly CAMERA_BASE at home
+    const [x, y, z] = poseOffset(current, offset.current);
+    const [axisX, axisZ] = driftAxis(current);
+    camera.position.set(
+      CAMERA_BASE.x + (x - HOME_OFFSET[0]) + axisX * sway.x,
+      CAMERA_BASE.y + (y - HOME_OFFSET[1]) + sway.y,
+      CAMERA_BASE.z + (z - HOME_OFFSET[2]) + axisZ * sway.x,
+    );
     camera.lookAt(look.current);
   });
 
@@ -134,9 +190,11 @@ interface GalacticSceneProps {
   paused: boolean;
   /** false holds the opening frame the poster shows; true lets time run */
   awake: boolean;
+  /** the reader's progress through the scroll track, read per frame */
+  scrollProgress: ProgressSignal;
 }
 
-export default function GalacticScene({ onSelect, featuredName, onStarHover, onReady, paused, awake }: GalacticSceneProps) {
+export default function GalacticScene({ onSelect, featuredName, onStarHover, onReady, paused, awake, scrollProgress }: GalacticSceneProps) {
   const [dpr, setDpr] = useState(1.5);
   const [opened, setOpened] = useState(false);
   useEffect(() => {
@@ -166,7 +224,7 @@ export default function GalacticScene({ onSelect, featuredName, onStarHover, onR
       <NavigationHold frozen={frozen} />
       <SceneReadySignal onReady={onReady} />
       <color attach="background" args={[SCENE_BACKGROUND]} />
-      <CameraRig />
+      <CameraRig scrollProgress={scrollProgress} />
       <Starfield />
       <group position={TARGET_OFFSET.toArray()}>
         <BlackHole onSelect={onSelect} />

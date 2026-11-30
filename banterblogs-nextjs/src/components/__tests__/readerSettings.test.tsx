@@ -11,6 +11,7 @@ import { ReaderSettingsLauncher } from '../AccessibilityPanelClient';
 vi.mock('next/font/google', () => ({
   Manrope: () => ({ variable: 'font-sans' }),
   JetBrains_Mono: () => ({ variable: 'font-mono' }),
+  Newsreader: () => ({ variable: 'font-display' }),
 }));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/reports',

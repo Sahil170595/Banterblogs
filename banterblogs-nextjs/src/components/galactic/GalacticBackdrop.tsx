@@ -1,12 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type TransitionEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type TransitionEvent } from 'react';
 import dynamic from 'next/dynamic';
 import { Pause, Play } from 'lucide-react';
 import { NAV_RECEDE_ATTRIBUTE, NAV_RECEDE_RESET_MS, NAV_START_EVENT } from '@/components/motion/navRecede';
 import { MOTION_ATTRIBUTE } from '@/components/motion/prePaint';
 import { ScenePoster } from './ScenePoster';
 import { SCENE_CONTEXT_ATTRIBUTES } from './sceneOpening';
+import {
+  NO_SYSTEM,
+  STAGE_ATTRIBUTE,
+  TRACK_ATTRIBUTE,
+  createProgressSignal,
+  featuredIndexAt,
+  stopProgress,
+  trackProgress,
+} from './scrollPath';
 import type { SceneVideoVariant } from './SceneVideo';
 import { ART_DIRECTION_QUERIES, allowsVideo, posterVariantFor, type VideoSignals } from './sceneVideoGate';
 import { SelectionCard } from './SelectionCard';
@@ -157,6 +166,13 @@ function storeMotionPaused(paused: boolean): void {
   }
 }
 
+// the hero's scroll track and its sticky stage (GalacticHero), around the scene
+function trackAround(scene: HTMLElement | null): { track: HTMLElement; stage: HTMLElement } | null {
+  const stage = scene?.closest<HTMLElement>(`[${STAGE_ATTRIBUTE}]`);
+  const track = stage?.closest<HTMLElement>(`[${TRACK_ATTRIBUTE}]`);
+  return stage && track ? { track, stage } : null;
+}
+
 export function GalacticBackdrop() {
   const [mode, setMode] = useState<'pending' | 'scene' | 'poster'>('pending');
   const [sceneStage, setSceneStage] = useState<SceneStage>('loading');
@@ -183,6 +199,19 @@ export function GalacticBackdrop() {
   const [videoVariant, setVideoVariant] = useState<SceneVideoVariant | null>(null);
   // a loop that could not play is not retried for the rest of the visit
   const videoUnavailableRef = useRef(false);
+  // The scroll tour (scrollPath.ts). The track lengthens the page once the
+  // live scene is drawing and the reader is at the top (armed); progress
+  // lives in a signal the scene and the rail read per frame, and below the
+  // top the scroll owns the featured system.
+  const [scrollArmed, setScrollArmed] = useState(false);
+  const [scrollOwned, setScrollOwned] = useState(false);
+  const [scrollProgress] = useState(createProgressSignal);
+  const scrollOwnedRef = useRef(false);
+  const scrollIndexRef = useRef(NO_SYSTEM);
+  // the last measured place, to hand the page back if the track goes
+  const trackPlaceRef = useRef({ scrollY: 0, range: 0 });
+  const wasScrollTrackRef = useRef(false);
+  const scrollTrack = scrollArmed && mode === 'scene' && sceneStage === 'live';
 
   useEffect(() => {
     // user intent wins: never advance the tour under an open card or a hover
@@ -198,14 +227,89 @@ export function GalacticBackdrop() {
 
   useEffect(() => {
     // "Pause motion" holds the tour on its current system too, and so do a
-    // canvas nobody can see and a page on its way out
-    if (mode !== 'scene' || !tourStarted || motionPaused || offscreen) return;
+    // canvas nobody can see and a page on its way out; below the top of the
+    // page the scroll has it, and the top gives a fresh dwell back
+    if (mode !== 'scene' || !tourStarted || motionPaused || offscreen || scrollOwned) return;
     const interval = setInterval(() => {
       if (tickerPausedRef.current || leavingRef.current) return;
       setFeaturedIndex((index) => (index + 1) % STAR_SYSTEMS.length);
     }, TICKER_INTERVAL_MS);
     return () => clearInterval(interval);
-  }, [mode, tourStarted, motionPaused, offscreen]);
+  }, [mode, tourStarted, motionPaused, offscreen, scrollOwned]);
+
+  useEffect(() => {
+    if (mode !== 'scene' || sceneStage !== 'live' || scrollArmed) return;
+    // The track lengthens the page below the fold, so it arms only at the
+    // top of the page, where nothing the reader can see moves.
+    const arm = () => {
+      if (window.scrollY <= 0) setScrollArmed(true);
+    };
+    arm();
+    window.addEventListener('scroll', arm, { passive: true });
+    return () => window.removeEventListener('scroll', arm);
+  }, [mode, sceneStage, scrollArmed]);
+
+  useEffect(
+    () =>
+      scrollProgress.subscribe((progress) => {
+        const index = featuredIndexAt(progress, STAR_SYSTEMS.length);
+        const owned = index !== NO_SYSTEM;
+        if (owned !== scrollOwnedRef.current) {
+          scrollOwnedRef.current = owned;
+          setScrollOwned(owned);
+        }
+        // a render when the band changes, never per scroll frame
+        if (owned && index !== scrollIndexRef.current) setFeaturedIndex(index);
+        scrollIndexRef.current = index;
+      }),
+    [scrollProgress],
+  );
+
+  useEffect(() => {
+    const around = trackAround(sceneRef.current);
+    if (!scrollTrack || !around) return;
+    const { track, stage } = around;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const box = track.getBoundingClientRect();
+      const stageHeight = stage.getBoundingClientRect().height;
+      trackPlaceRef.current = { scrollY: window.scrollY, range: box.height - stageHeight };
+      scrollProgress.set(trackProgress(box.top, box.height, stageHeight));
+    };
+    // passive, and one measurement a frame however many events arrive
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      scrollProgress.set(0);
+    };
+  }, [scrollTrack, scrollProgress]);
+
+  useLayoutEffect(() => {
+    const was = wasScrollTrackRef.current;
+    wasScrollTrackRef.current = scrollTrack;
+    if (!was || scrollTrack) return;
+    // The scene left mid-visit (reduced motion, a lost context) and the page
+    // is one screen again, before it paints: a reader inside the track gets
+    // the stage back, one past it keeps the closing section where it was.
+    const { scrollY, range } = trackPlaceRef.current;
+    if (scrollY > 0) window.scrollTo({ top: scrollY >= range ? scrollY - range : 0, behavior: 'instant' });
+  }, [scrollTrack]);
+
+  const stepToStop = useCallback((index: number) => {
+    const around = trackAround(sceneRef.current);
+    if (!around) return;
+    const box = around.track.getBoundingClientRect();
+    const range = box.height - around.stage.getBoundingClientRect().height;
+    window.scrollTo({ top: window.scrollY + box.top + stopProgress(index, STAR_SYSTEMS.length) * range, behavior: 'smooth' });
+  }, []);
 
   useEffect(() => {
     // A navigation away: the chrome recedes with the copy and the tour holds
@@ -256,15 +360,17 @@ export function GalacticBackdrop() {
       cancelIdle?.();
       cancelIdle = undefined;
       if (contextLostRef.current || shouldShowPoster()) {
+        setScrollArmed(false);
         setMode('poster');
         return;
       }
       cancelIdle = whenIdle(() => {
         cancelIdle = undefined;
         // every arrival, including a return after reduced motion, starts
-        // hidden over the poster
+        // hidden over the poster, its scroll track waiting for the top again
         setSceneStage('loading');
         setOffscreen(false);
+        setScrollArmed(false);
         setMode('scene');
       });
     };
@@ -414,6 +520,8 @@ export function GalacticBackdrop() {
         <div
           ref={sceneRef}
           data-scene-stage={sceneStage}
+          // lengthens the hero's track (globals.css)
+          data-scroll-track={scrollTrack ? 'on' : undefined}
           onTransitionEnd={handleSceneTransitionEnd}
           className="absolute inset-0 z-0 isolate overflow-hidden"
           aria-hidden="true"
@@ -423,6 +531,7 @@ export function GalacticBackdrop() {
             featuredName={tickerSystem?.name ?? null}
             onStarHover={handleStarHover}
             onReady={handleSceneReady}
+            scrollProgress={scrollProgress}
             // an open card covers the scene, so it stops rendering behind it
             paused={motionPaused || selection !== null || offscreen}
             // holds the poster's frame under the poster; wakes as it fades
@@ -467,6 +576,11 @@ export function GalacticBackdrop() {
               setSelectionOpener(trigger);
               setSelection({ kind: 'star', system });
             }}
+            tour={
+              scrollTrack
+                ? { index: scrollOwned ? featuredIndex : NO_SYSTEM, progress: scrollProgress, onStep: stepToStop }
+                : undefined
+            }
           />
         </div>
       )}

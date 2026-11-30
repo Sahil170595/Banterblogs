@@ -24,11 +24,13 @@ export const ANCHOR_ENTRIES_KEPT = 50;
 /**
  * Skipped blocks up to this many views above the restored view, and in it,
  * render for real before the anchor is measured: the ones the next frame
- * would draw anyway (content-visibility: auto), at other heights. Half a
- * view left the archive 71px off in Chromium and TR142 up to 345px off in
- * Firefox; both draw further than that.
+ * would draw anyway (content-visibility: auto), at other heights. Chromium
+ * draws 1.5 views out; this stays past that, so it has nothing left to draw
+ * above the view, where only its scroll anchoring would keep the place. Half
+ * a view left the archive 71px off in Chromium and TR142 up to 345px off in
+ * Firefox; one view left TR142 53.5px off in Chromium under load.
  */
-export const ANCHOR_RENDER_MARGIN_VIEWS = 1;
+export const ANCHOR_RENDER_MARGIN_VIEWS = 2;
 /** render-then-measure passes; each draws what a moved view brings near */
 export const ANCHOR_RENDER_PASSES = 4;
 
