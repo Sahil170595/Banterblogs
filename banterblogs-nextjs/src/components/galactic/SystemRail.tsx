@@ -1,13 +1,46 @@
 'use client';
 
-import type { MouseEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
+import type { ProgressSignal } from './scrollPath';
 import { TrackingTicker } from './TrackingTicker';
 import { STAR_SYSTEMS, type StarSystemDef } from './systems';
+
+/** The scroll tour, while the landing scrolls (GalacticBackdrop). */
+export interface RailTour {
+  /** the stop the reader is at: NO_SYSTEM at the top of the page */
+  index: number;
+  progress: ProgressSignal;
+  /** scroll to a system's stop */
+  onStep: (index: number) => void;
+}
 
 interface SystemRailProps {
   activeSystem: StarSystemDef | null;
   onPreview: (name: string, hovering: boolean) => void;
   onSelect: (system: StarSystemDef, trigger: HTMLAnchorElement) => void;
+  tour?: RailTour;
+}
+
+// The reader's place along the index: an ember hairline over the stops'
+// top rule, drawn straight from the progress signal (no render per frame).
+function TourProgress({ progress }: { progress: ProgressSignal }) {
+  const line = useRef<HTMLSpanElement>(null);
+  useEffect(
+    () =>
+      progress.subscribe((value) => {
+        if (line.current) line.current.style.transform = `scaleX(${value})`;
+      }),
+    [progress],
+  );
+  return (
+    <span
+      ref={line}
+      data-tour-progress=""
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-primary"
+      style={{ transform: `scaleX(${progress.value})`, transformOrigin: 'left' }}
+    />
+  );
 }
 
 function isModifiedClick(event: MouseEvent<HTMLAnchorElement>): boolean {
@@ -45,7 +78,7 @@ function isKeyboardFocus(): boolean {
   return performance.now() - lastPointerDownAt > POINTER_FOCUS_WINDOW_MS;
 }
 
-export function SystemRail({ activeSystem, onPreview, onSelect }: SystemRailProps) {
+export function SystemRail({ activeSystem, onPreview, onSelect, tour }: SystemRailProps) {
   const activeIndex = activeSystem ? STAR_SYSTEMS.indexOf(activeSystem) : -1;
 
   return (
@@ -74,61 +107,71 @@ export function SystemRail({ activeSystem, onPreview, onSelect }: SystemRailProp
               aria-hidden="true"
               className="pointer-events-none font-mono uppercase tracking-[0.12em]"
             >
-              <p className="text-[9px] text-primary/80">Observatory / cold open</p>
+              <p className="text-[9px] text-primary/80">System atlas / acquiring</p>
               <p className="mt-2 text-[11px] text-foreground/70">Acquiring nine-system atlas</p>
             </div>
           )}
         </div>
 
-        <ol className="grid grid-cols-9 gap-1.5 sm:gap-2" aria-label="System index">
-          {STAR_SYSTEMS.map((system, index) => {
-            const active = system === activeSystem;
-            return (
-              <li key={system.name}>
-                <a
-                  href={system.href}
-                  aria-label={`${String(index + 1).padStart(2, '0')} — ${system.name}`}
-                  aria-current={active ? 'step' : undefined}
-                  className={`galactic-rail-link group relative block h-11 border-t pt-2 font-mono text-[11px] tracking-[0.08em] transition-colors sm:text-[12px] ${
-                    active
-                      ? 'border-primary text-primary'
-                      : 'border-white/15 text-foreground/70 hover:border-white/55 hover:text-foreground'
-                  }`}
-                  onMouseEnter={() => onPreview(system.name, true)}
-                  onMouseLeave={() => onPreview(system.name, false)}
-                  onFocus={() => {
-                    // Only KEYBOARD focus should hold the tour. Closing a card
-                    // restores focus to this anchor programmatically; on the
-                    // mouse path that is not :focus-visible, and pausing there
-                    // froze the auto-tour permanently (no blur ever follows).
-                    if (isKeyboardFocus()) {
-                      onPreview(system.name, true);
-                    }
-                  }}
-                  onBlur={() => onPreview(system.name, false)}
-                  onClick={(event) => {
-                    if (isModifiedClick(event)) return;
-                    event.preventDefault();
-                    onSelect(system, event.currentTarget);
-                  }}
-                >
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  <span className="sr-only">
-                    {system.name}. {system.blurb}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className={`absolute -top-[3px] left-0 h-[5px] w-[5px] rounded-full transition-[background-color,box-shadow] ${
+        <div className="relative">
+          <ol className="grid grid-cols-9 gap-1.5 sm:gap-2" aria-label="System index">
+            {STAR_SYSTEMS.map((system, index) => {
+              const active = system === activeSystem;
+              return (
+                <li key={system.name}>
+                  <a
+                    href={system.href}
+                    aria-label={`${String(index + 1).padStart(2, '0')} — ${system.name}`}
+                    aria-current={active ? 'step' : undefined}
+                    className={`galactic-rail-link group relative block h-11 border-t pt-2 font-mono text-[11px] tracking-[0.08em] transition-colors sm:text-[12px] ${
                       active
-                        ? 'bg-primary shadow-[0_0_12px_hsl(var(--primary))]'
-                        : 'bg-white/25 group-hover:bg-white/70'
+                        ? 'border-primary text-primary'
+                        : 'border-white/15 text-foreground/70 hover:border-white/55 hover:text-foreground'
                     }`}
-                  />
-                </a>
-              </li>
-            );
-          })}
-        </ol>
+                    onMouseEnter={() => onPreview(system.name, true)}
+                    onMouseLeave={() => onPreview(system.name, false)}
+                    onFocus={() => {
+                      // Only KEYBOARD focus should hold the tour. Closing a card
+                      // restores focus to this anchor programmatically; on the
+                      // mouse path that is not :focus-visible, and pausing there
+                      // froze the auto-tour permanently (no blur ever follows).
+                      if (isKeyboardFocus()) {
+                        onPreview(system.name, true);
+                      }
+                    }}
+                    onBlur={() => onPreview(system.name, false)}
+                    onClick={(event) => {
+                      if (isModifiedClick(event)) return;
+                      event.preventDefault();
+                      if (tour && tour.index !== index) {
+                        tour.onStep(index);
+                        // A pointer steps to the stop first and opens the card
+                        // from there. Enter or a screen reader clicks with
+                        // detail 0 and gets the card at once, as before.
+                        if (event.detail > 0) return;
+                      }
+                      onSelect(system, event.currentTarget);
+                    }}
+                  >
+                    <span>{String(index + 1).padStart(2, '0')}</span>
+                    <span className="sr-only">
+                      {system.name}. {system.blurb}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`absolute -top-[3px] left-0 h-[5px] w-[5px] rounded-full transition-[background-color,box-shadow] ${
+                        active
+                          ? 'bg-primary shadow-[0_0_12px_hsl(var(--primary))]'
+                          : 'bg-white/25 group-hover:bg-white/70'
+                      }`}
+                    />
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+          {tour && <TourProgress progress={tour.progress} />}
+        </div>
       </div>
     </nav>
   );

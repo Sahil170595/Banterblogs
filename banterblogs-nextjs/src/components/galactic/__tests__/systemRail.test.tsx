@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { NO_SYSTEM, createProgressSignal } from '../scrollPath';
 import { SystemRail } from '../SystemRail';
 import { STAR_SYSTEMS } from '../systems';
 import { contrast, GLOBALS_CSS, over, token } from '@/test/contrast';
@@ -102,6 +103,80 @@ describe('galactic system rail', () => {
       // it starts clear at its bottom edge, so no hard line where it ends
       expect(gradient.split(',')[0].trim(), scrim).toBe('transparent 0');
     }
+  });
+
+  // "Observatory" is a retired name for the landing
+  it('labels the cold open as the system atlas acquiring', () => {
+    const html = renderToStaticMarkup(<SystemRail activeSystem={null} onPreview={vi.fn()} onSelect={vi.fn()} />);
+    expect(html).toContain('System atlas / acquiring');
+    expect(html).not.toMatch(/observatory/i);
+  });
+
+  describe('on the scroll tour', () => {
+    const tourAt = (index: number, onStep = vi.fn()) => ({ index, progress: createProgressSignal(), onStep });
+    const stop = (getByRole: (role: 'link', options: { name: string }) => HTMLElement, index: number) =>
+      getByRole('link', { name: `${String(index + 1).padStart(2, '0')} — ${STAR_SYSTEMS[index].name}` });
+
+    it('steps a pointer click to its stop, and opens the card from the stop the reader is at', () => {
+      const onSelect = vi.fn();
+      const tour = tourAt(2);
+      const { getByRole } = render(<SystemRail activeSystem={STAR_SYSTEMS[2]} onPreview={vi.fn()} onSelect={onSelect} tour={tour} />);
+
+      fireEvent.click(stop(getByRole, 5), { detail: 1 });
+      expect(tour.onStep).toHaveBeenCalledWith(5);
+      expect(onSelect).not.toHaveBeenCalled();
+
+      fireEvent.click(stop(getByRole, 2), { detail: 1 });
+      expect(onSelect).toHaveBeenCalledWith(STAR_SYSTEMS[2], stop(getByRole, 2));
+      expect(tour.onStep).toHaveBeenCalledTimes(1);
+    });
+
+    it('steps from the top too, where no stop is the reader’s', () => {
+      const onSelect = vi.fn();
+      const tour = tourAt(NO_SYSTEM);
+      // the timer tour may be showing any system up there
+      const { getByRole } = render(<SystemRail activeSystem={STAR_SYSTEMS[4]} onPreview={vi.fn()} onSelect={onSelect} tour={tour} />);
+      fireEvent.click(stop(getByRole, 4), { detail: 1 });
+      expect(tour.onStep).toHaveBeenCalledWith(4);
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    // Enter on a focused link, or a screen reader's activation, clicks with
+    // detail 0: it opens the card at once, as before, and the scroll follows
+    it('opens the card at once from the keyboard, and still steps to the stop', () => {
+      const onSelect = vi.fn();
+      const tour = tourAt(0);
+      const { getByRole } = render(<SystemRail activeSystem={STAR_SYSTEMS[0]} onPreview={vi.fn()} onSelect={onSelect} tour={tour} />);
+      fireEvent.click(stop(getByRole, 6), { detail: 0 });
+      expect(tour.onStep).toHaveBeenCalledWith(6);
+      expect(onSelect).toHaveBeenCalledWith(STAR_SYSTEMS[6], stop(getByRole, 6));
+    });
+
+    it('keeps modified clicks native', () => {
+      const onSelect = vi.fn();
+      const tour = tourAt(0);
+      const { getByRole } = render(<SystemRail activeSystem={null} onPreview={vi.fn()} onSelect={onSelect} tour={tour} />);
+      const link = stop(getByRole, 3);
+      link.addEventListener('click', (event) => event.preventDefault());
+      fireEvent.click(link, { detail: 1, ctrlKey: true });
+      fireEvent.click(link, { detail: 1, metaKey: true });
+      expect(tour.onStep).not.toHaveBeenCalled();
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it('draws the reader’s place along the index from the progress signal, without a render', () => {
+      const tour = tourAt(NO_SYSTEM);
+      const { container, rerender } = render(<SystemRail activeSystem={null} onPreview={vi.fn()} onSelect={vi.fn()} tour={tour} />);
+      const line = container.querySelector<HTMLElement>('[data-tour-progress]')!;
+      expect(line).not.toBeNull();
+      expect(line.getAttribute('aria-hidden')).toBe('true');
+      expect(line.style.transform).toBe('scaleX(0)');
+      tour.progress.set(0.4);
+      expect(line.style.transform).toBe('scaleX(0.4)');
+      // off the tour, the line goes
+      rerender(<SystemRail activeSystem={null} onPreview={vi.fn()} onSelect={vi.fn()} />);
+      expect(container.querySelector('[data-tour-progress]')).toBeNull();
+    });
   });
 
   it('previews the linked system on pointer and keyboard focus', () => {

@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import { GalacticHero } from '@/components/galactic/GalacticHero';
+import { LandingClose } from '@/components/galactic/LandingClose';
 import { landingJsonLd } from '@/components/galactic/landingJsonLd';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { MEASUREMENTS, REPORTS } from '@/lib/constants';
 
-// Landing: the full-page galactic center. No scroll — the universe is the
-// homepage. The black hole is Chimera; the nine orbiting systems are the
-// repos. The classic scrollable overview lives at /home.
+// Landing: the galactic center. The black hole is Chimera; the nine orbiting
+// systems are the repos. Where the live scene runs, the hero is a scroll
+// track: scrolling carries the camera around the hole through the nine
+// systems (scrollPath.ts). The page ends in a short close into the site.
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -23,6 +25,7 @@ export default function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(landingJsonLd()) }}
       />
       <GalacticHero />
+      <LandingClose />
     </ErrorBoundary>
   );
 }

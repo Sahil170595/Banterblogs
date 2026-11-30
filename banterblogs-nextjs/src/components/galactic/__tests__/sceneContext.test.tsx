@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import GalacticScene from '../GalacticScene';
 import { SCENE_CONTEXT_ATTRIBUTES } from '../sceneOpening';
+import { createProgressSignal } from '../scrollPath';
 
 // The scene's own WebGL context must refuse a software renderer too, not
 // only the gate's probe: this stand-in Canvas records the context
@@ -29,6 +30,7 @@ describe('scene WebGL context', () => {
         onReady={() => undefined}
         paused={false}
         awake={false}
+        scrollProgress={createProgressSignal()}
       />,
     );
     expect(canvas.gl).toMatchObject({ failIfMajorPerformanceCaveat: true });
