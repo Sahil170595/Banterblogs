@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, ChevronRight, ExternalLink, Github, Linkedin, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronRight, ExternalLink, type LucideIcon } from 'lucide-react';
+import { Github, Linkedin } from '@/components/ui/brandIcons';
 import { LivePulse } from '@/components/motion/LivePulse';
 import { Reveal } from '@/components/motion/Reveal';
 import { entranceItem } from '@/components/motion/entrance';

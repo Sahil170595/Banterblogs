@@ -78,6 +78,51 @@ const LANDING_ART_DIRS = ['poster', 'video'];
 // from the global sheet into a second render-blocking request on every page.
 const CSS_REQUEST_COST_BYTES = 5500;
 
+// Two years, the length the HSTS preload list asks for.
+const HSTS_MAX_AGE_S = 63_072_000;
+const IN_DEVELOPMENT = process.env.NODE_ENV === 'development';
+const ON_VERCEL_PREVIEW = process.env.VERCEL_ENV === 'preview';
+// In development, analytics and speed insights load their debug builds from
+// here; a deployment serves them from its own origin (/_vercel/).
+const VERCEL_DEBUG_SCRIPTS = 'https://va.vercel-scripts.com';
+// A preview deployment loads Vercel's comment toolbar from these origins.
+const VERCEL_TOOLBAR = 'https://vercel.live';
+const VERCEL_TOOLBAR_SOCKET = 'wss://ws-us3.pusher.com';
+const VERCEL_TOOLBAR_ASSETS = 'https://assets.vercel.com';
+
+// The pages are static, so scripts cannot carry a per-request nonce: Next's
+// inline bootstrap and the pre-paint scripts need 'unsafe-inline'. What the
+// policy does hold: no script, frame, form post or connection to another
+// origin, no plugins, no <base> rewrite, and no framing of the site.
+const CONTENT_SECURITY_POLICY = [
+  ["default-src", "'self'"],
+  ["script-src", "'self'", "'unsafe-inline'", ...(IN_DEVELOPMENT ? ["'unsafe-eval'", VERCEL_DEBUG_SCRIPTS] : []), ...(ON_VERCEL_PREVIEW ? [VERCEL_TOOLBAR] : [])],
+  ["style-src", "'self'", "'unsafe-inline'", ...(ON_VERCEL_PREVIEW ? [VERCEL_TOOLBAR] : [])],
+  ["img-src", "'self'", 'data:', 'blob:', ...(ON_VERCEL_PREVIEW ? [VERCEL_TOOLBAR, 'https://vercel.com'] : [])],
+  ["font-src", "'self'", ...(ON_VERCEL_PREVIEW ? [VERCEL_TOOLBAR, VERCEL_TOOLBAR_ASSETS] : [])],
+  ["media-src", "'self'"],
+  ["connect-src", "'self'", ...(IN_DEVELOPMENT ? ['ws:'] : []), ...(ON_VERCEL_PREVIEW ? [VERCEL_TOOLBAR, VERCEL_TOOLBAR_SOCKET] : [])],
+  ["worker-src", "'self'", 'blob:'],
+  ["frame-src", ...(ON_VERCEL_PREVIEW ? [VERCEL_TOOLBAR] : ["'none'"])],
+  ["object-src", "'none'"],
+  ["base-uri", "'self'"],
+  ["form-action", "'self'"],
+  ["frame-ancestors", "'none'"],
+]
+  .map((directive) => directive.join(' '))
+  .join('; ');
+
+const SECURITY_HEADERS = [
+  { key: 'Content-Security-Policy', value: CONTENT_SECURITY_POLICY },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  // for browsers that predate frame-ancestors
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+  { key: 'Strict-Transport-Security', value: `max-age=${HSTS_MAX_AGE_S}; includeSubDomains; preload` },
+];
+
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: Object.fromEntries(CATALOG_ROUTES.map((route) => [route, [...PROJECT_FILES, ...REPORT_FILES]])),
   experimental: {
@@ -97,10 +142,13 @@ const nextConfig: NextConfig = {
     return [...CONCLUSIVE_REDIRECTS, ...STUB_ROUTE_REDIRECTS, ...RETIRED_ROUTE_REDIRECTS];
   },
   async headers() {
-    return LANDING_ART_DIRS.map((dir) => ({
-      source: `/landing/${dir}/:file`,
-      headers: [{ key: 'Cache-Control', value: IMMUTABLE_CACHE }],
-    }));
+    return [
+      { source: '/(.*)', headers: SECURITY_HEADERS },
+      ...LANDING_ART_DIRS.map((dir) => ({
+        source: `/landing/${dir}/:file`,
+        headers: [{ key: 'Cache-Control', value: IMMUTABLE_CACHE }],
+      })),
+    ];
   },
 };
 

@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server';
 export const runtime = 'nodejs';
 import { revalidatePath } from 'next/cache';
 import { timingSafeEqual } from 'crypto';
+import { webhookSecret } from '@/lib/serverEnv';
 
 // Simple webhook authentication
 function verifyWebhookSignature(request: Request): boolean {
   const authHeader = request.headers.get('authorization');
-  const secretToken = process.env.WEBHOOK_SECRET_TOKEN;
+  const secretToken = webhookSecret();
 
   if (!secretToken) {
     console.warn('WEBHOOK_SECRET_TOKEN not configured');

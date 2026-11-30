@@ -9,12 +9,10 @@ import {
   HeartHandshake,
   Copy,
   Check,
-  Twitter,
-  Facebook,
-  Linkedin,
   Link as LinkIcon,
   X
 } from 'lucide-react';
+import { Facebook, Linkedin, Twitter } from './ui/brandIcons';
 
 interface SocialShareProps {
   episode: {
@@ -113,7 +111,7 @@ export function SocialShare({ episode, className = '' }: SocialShareProps) {
         console.error('Failed to copy:', error);
       }
     } else if (option.url) {
-      window.open(option.url, '_blank', 'width=600,height=400');
+      window.open(option.url, '_blank', 'noopener,noreferrer,width=600,height=400');
     }
   };
 

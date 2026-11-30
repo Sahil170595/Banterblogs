@@ -14,6 +14,7 @@ import { StartHere } from '@/components/reports/StartHere';
 import { IntentLink } from '@/components/ui/IntentLink';
 import { PHASE_DEFINITIONS, classifyReportSlug, extractTRNumber, phasePublishedLabel, phaseWhitepaperSlug } from '@/lib/reports/phases';
 import { MEASUREMENTS, REPORTS } from '@/lib/constants';
+import { reportsEnabled } from '@/lib/serverEnv';
 
 const METADATA_DESCRIPTION = `Independent LLM safety research · ${REPORTS.DISPLAY} technical reports · ${MEASUREMENTS.DISPLAY} empirical measurements · the research behind a paper presented at the ICML 2026 Workshop on Hypothesis Testing.`;
 
@@ -95,8 +96,7 @@ function keepHyphenatedWhole(line: string) {
 }
 
 export default async function ReportsIndex() {
-  const reportsEnabled = process.env.REPORTS_ENABLED !== 'false';
-  if (!reportsEnabled) {
+  if (!reportsEnabled()) {
     notFound();
   }
 

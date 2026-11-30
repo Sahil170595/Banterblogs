@@ -4,6 +4,9 @@ import type { ConsoleMessage, Page } from '@playwright/test';
 // they 404, which is not a site error
 const VERCEL_ONLY_PATH = /^\/_vercel\//;
 const FAILED_RESOURCE = /^Failed to load resource/;
+// With X-Content-Type-Options: nosniff, Chrome also refuses the 404's
+// text/plain body as a script, and names the script in the message
+const REFUSED_SCRIPT = /^Refused to execute script from '([^']+)' because its MIME type/;
 
 /**
  * Collects the page's console errors and uncaught exceptions from now on,
@@ -13,6 +16,8 @@ const FAILED_RESOURCE = /^Failed to load resource/;
 export function collectErrors(page: Page, own404Path?: string): string[] {
   const errors: string[] = [];
   const expected404 = (message: ConsoleMessage) => {
+    const refused = REFUSED_SCRIPT.exec(message.text());
+    if (refused) return VERCEL_ONLY_PATH.test(new URL(refused[1]).pathname);
     if (!FAILED_RESOURCE.test(message.text())) return false;
     const { pathname } = new URL(message.location().url || 'about:blank');
     return VERCEL_ONLY_PATH.test(pathname) || pathname === own404Path;

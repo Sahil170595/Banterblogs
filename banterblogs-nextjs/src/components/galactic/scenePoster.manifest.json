@@ -1,7 +1,7 @@
 {
-  "fingerprint": "5115a133422c183a2b8053287b743d6df31620a61cf56a3f7ccfb030a6e2241c",
+  "fingerprint": "aef9222771dee28c2ee3dfbc3e7d447dd8df6e53f2d7aaafcc262c3555df00e3",
   "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A788) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-  "browser": "Chrome 153.0.8010.52",
+  "browser": "Chrome 157.0.8103.50",
   "variants": [
     {
       "name": "phone",

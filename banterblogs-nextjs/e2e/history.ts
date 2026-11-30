@@ -52,18 +52,21 @@ export async function jumped(page: Page, href: string) {
 /**
  * Waits for the reveals in view to be at rest. Content held back by one
  * (revealObserver.ts) is drawn --motion-reveal below where it is laid out
- * until the observer marks it shown, which read a block 21px low on a slow
- * machine. Where the content comes to rest is what these checks are about,
- * so they measure once the rise is over; what is still held below the fold
- * is left alone, as the reader would leave it.
+ * until the observer marks it shown and its transition has run, which read a
+ * block 21px low on a slow machine. Where the content comes to rest is what
+ * these checks are about, so they measure once the rise is over; what is
+ * still held below the fold is left alone, as the reader would leave it.
  */
 async function revealsAtRest(page: Page) {
   try {
     await page.waitForFunction(
       () =>
-        [...document.querySelectorAll('[data-reveal="pending"]')].every((held) => {
-          const box = held.getBoundingClientRect();
-          return box.bottom <= 0 || box.top >= window.innerHeight;
+        [...document.querySelectorAll('[data-reveal]')].every((reveal) => {
+          const box = reveal.getBoundingClientRect();
+          if (box.bottom <= 0 || box.top >= window.innerHeight) return true;
+          // shown is not risen: under load Chromium 159 held a shown block's
+          // transition at its first frame for over a second, 22px low
+          return reveal.getAttribute('data-reveal') !== 'pending' && reveal.getAnimations().every((rise) => rise.playState !== 'running');
         }),
       undefined,
       { timeout: REVEAL_REST_TIMEOUT_MS },
