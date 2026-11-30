@@ -20,6 +20,8 @@ import {
 // goes back to the same offset, whatever the blocks above it measure.
 
 const VIEW_HEIGHT = 900;
+// how far outside the view Chromium renders content-visibility: auto blocks, in views
+const CHROMIUM_DRAW_MARGIN_VIEWS = 1.5;
 let y = 0;
 const scrollTo = vi.fn((options: { top?: number; left?: number; behavior?: string }) => {
   y = options.top ?? y;
@@ -248,6 +250,23 @@ describe('the blocks around a restore point', () => {
     // the top of the report is not, nor what comes below the view
     expect(page.rendered(0)).toBe(false);
     expect(page.rendered(50)).toBe(false);
+  });
+
+  // Chromium, TR142, 1440x900: a paragraph ending 1,334px above the view drew
+  // by itself after the restore (112px estimate, 57.6px real), one ending
+  // 1,415px above did not. Drawn in the frame the blocks go back to skipping,
+  // the browser's scroll anchoring did not make up for it: 53.5px off.
+  it('render as far above the view as the browser draws by itself, so it has nothing left to draw there', () => {
+    prose(120, 150, 112, () => true);
+    y = 6000;
+    rememberScrollAnchor('entry');
+    const page = prose(120, 150, 112, () => false);
+    y = 6000;
+    restoreScrollAnchor('entry');
+    for (let i = 0; i < 120; i++) {
+      const bottom = page.topOf(i) + 150;
+      if (bottom > y - VIEW_HEIGHT * CHROMIUM_DRAW_MARGIN_VIEWS && bottom <= y) expect(page.rendered(i), `paragraph ${i}`).toBe(true);
+    }
   });
 
   // Firefox, TR142: the anchor was a row inside a tall table whose scroll
