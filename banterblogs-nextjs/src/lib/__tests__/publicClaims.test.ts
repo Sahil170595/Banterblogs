@@ -48,6 +48,8 @@ const ICML_ALLOWED: RegExp[] = [
   /not the ICML 2026 main conference/g,
   /ICML 2026 Agent Reproducibility Challenge/g,
   /icml2026-paper-reproductions/g,
+  // the presented workshop paper's poster file
+  /\/posters\/icml2026-hypothesis-testing-bis-poster\.pdf/g,
 ];
 const CONTEXT_CHARS = 40;
 

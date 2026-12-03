@@ -176,14 +176,19 @@ function StatusLine({ paper }: { paper: Paper }) {
   );
 }
 
-/** the paper's own links: its preprint and its demo */
+/** the paper's own links: its preprint, its poster and its demo */
 function PaperLinks({ paper, className }: { paper: Paper; className?: string }) {
-  if (!paper.arxiv && !paper.demo) return null;
+  if (!paper.arxiv && !paper.poster && !paper.demo) return null;
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       {paper.arxiv && (
         <ButtonLink href={paper.arxiv} size="sm" iconEnd={<ArrowUpRight className="h-3.5 w-3.5" />}>
           arXiv {paper.arxiv.replace(ARXIV_ABS, '')}
+        </ButtonLink>
+      )}
+      {paper.poster && (
+        <ButtonLink href={paper.poster} size="sm" iconEnd={<ArrowUpRight className="h-3.5 w-3.5" />}>
+          Poster <span className="text-muted-foreground">PDF</span>
         </ButtonLink>
       )}
       {paper.demo && (
@@ -265,7 +270,7 @@ function PaperCard({ paper }: { paper: Paper }) {
       </h3>
       <p className="mt-2 flex-1 text-copy-14 text-muted-foreground">{paper.thesis}</p>
       <PaperLinks paper={paper} className="mt-5" />
-      <Evidence paper={paper} className={paper.arxiv || paper.demo ? 'mt-3' : 'mt-5'} />
+      <Evidence paper={paper} className={paper.arxiv || paper.poster || paper.demo ? 'mt-3' : 'mt-5'} />
       <PaperCite paper={paper} />
     </Card>
   );

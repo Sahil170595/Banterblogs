@@ -12,6 +12,8 @@ export interface Paper {
   trs: { label: string; slug: string }[];
   arxiv?: string;
   demo?: { label: string; href: string };
+  /** the conference poster, a PDF under public/posters */
+  poster?: string;
 }
 
 export const ACCEPTED: Paper[] = [
@@ -23,6 +25,7 @@ export const ACCEPTED: Paper[] = [
     status: 'Presented',
     trs: [{ label: 'TR138', slug: 'technical-report-138' }],
     arxiv: 'https://arxiv.org/abs/2605.27763',
+    poster: '/posters/icml2026-hypothesis-testing-bis-poster.pdf',
   },
   {
     title: 'A Safe Prototype Is Not a Safety Direction: Reference Dependence and Prompt Confounds in Response-Safety Embeddings',
@@ -32,6 +35,7 @@ export const ACCEPTED: Paper[] = [
     status: 'Accepted',
     trs: [],
     arxiv: 'https://arxiv.org/abs/2610.01801',
+    poster: '/posters/neurips2026-flmsec-safe-prototype-poster.pdf',
   },
 ];
 
