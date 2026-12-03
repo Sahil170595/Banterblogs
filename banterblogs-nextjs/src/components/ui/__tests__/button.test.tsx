@@ -90,4 +90,13 @@ describe('Button and ButtonLink', () => {
     // it sits above a card's stretched link
     expect(classesOf(internal)).toContain('relative');
   });
+
+  // a file served from public/ is not a page: no client-side routing or
+  // prefetch of a multi-megabyte PDF, it opens in a new tab like an outside link
+  it('opens an in-site PDF as a plain link in a new tab', () => {
+    const file = renderToStaticMarkup(<ButtonLink href="/posters/poster.pdf">Poster</ButtonLink>);
+    expect(file).toMatch(/^<a [^>]*href="\/posters\/poster\.pdf"/);
+    expect(file).toContain('target="_blank"');
+    expect(file).toContain('rel="noopener noreferrer"');
+  });
 });

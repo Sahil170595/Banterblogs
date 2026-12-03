@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -29,6 +31,8 @@ const OWNER_PROSE = [
 // the three cards' preprints, then the FLMSec paper's (announced 2026-10-01)
 const ARXIV = ['https://arxiv.org/abs/2605.27763', 'https://arxiv.org/abs/2606.25097', 'https://arxiv.org/abs/2606.10154', 'https://arxiv.org/abs/2610.01801'];
 const DEMO = 'https://huggingface.co/spaces/build-small-hackathon/quantsafe-certifier';
+// the accepted papers' posters, served from public/posters (added 2026-12-02)
+const POSTERS = ['/posters/icml2026-hypothesis-testing-bis-poster.pdf', '/posters/neurips2026-flmsec-safe-prototype-poster.pdf'];
 // every evidence link on main, in order
 const EVIDENCE = [138, 144, 125, 134, 142, 134, 135, 136, 137, 123, 127, 133, 112, 114, 115, 145, 164, 130, 132, 126, 147, 140, 139];
 const LISTED_PAPERS = 12;
@@ -121,6 +125,16 @@ describe('papers', () => {
     // a title that leads to its preprint is the card's or row's own link; every other link is a button
     for (const button of page.querySelectorAll(`a[href^="https://arxiv.org"]:not(.card-link):not(.row-link), a[href="${DEMO}"], a[href^="/reports/technical-report-"]`)) {
       expect(button.className.split(/\s+/)).toEqual(expect.arrayContaining(['pressable', 'rounded-full']));
+    }
+  });
+
+  it('links each accepted paper to its poster PDF, as a button, and every poster file exists', () => {
+    for (const poster of POSTERS) {
+      const links = [...page.querySelectorAll(`a[href="${poster}"]`)];
+      expect(links, poster).toHaveLength(1);
+      expect(text(links[0])).toContain('Poster');
+      expect(links[0].className.split(/\s+/)).toEqual(expect.arrayContaining(['pressable', 'rounded-full']));
+      expect(existsSync(join(process.cwd(), 'public', poster)), `public${poster}`).toBe(true);
     }
   });
 
@@ -254,7 +268,7 @@ describe('papers', () => {
     expect(markup).not.toMatch(/signal-(panel|pill|divider)/);
     const bordered = [...page.querySelectorAll('*')].filter((el) => [...el.classList].some((c) => BORDER_WIDTH.test(c)));
     expect(bordered.every((el) => el.classList.contains('pressable'))).toBe(true);
-    // the hairline buttons: one per arXiv preprint, and the demo
-    expect(bordered.length).toBeLessThanOrEqual(ARXIV.length + 1);
+    // the hairline buttons: one per arXiv preprint, the demo, and one per poster
+    expect(bordered.length).toBeLessThanOrEqual(ARXIV.length + 1 + POSTERS.length);
   });
 });
