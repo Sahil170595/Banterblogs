@@ -4,6 +4,24 @@ import type { PAPER_STATUS_TONE } from '@/components/ui/Badge';
 // research archive can point at the reports behind them (reports/startHere.ts).
 // A page file may only export what Next knows, so the arrays live here.
 
+/**
+ * A conference poster as the page shows it: images under public/posters,
+ * rendered from the poster's PDF (pdftoppm at the full width, WebP), with the
+ * header's email line painted out (noContactDetails.test.ts).
+ */
+export interface Poster {
+  /** the readable image, fetched when the poster is opened */
+  src: string;
+  /** the picture on the paper's card */
+  thumb: string;
+}
+
+// both posters are A1 portrait, so every poster image shares these sizes
+export const POSTER_SIZE = { width: 2400, height: 3398 };
+export const POSTER_THUMB_SIZE = { width: 480, height: 680 };
+
+const poster = (name: string): Poster => ({ src: `/posters/${name}.webp`, thumb: `/posters/${name}-thumb.webp` });
+
 export interface Paper {
   title: string;
   thesis: string;
@@ -12,8 +30,7 @@ export interface Paper {
   trs: { label: string; slug: string }[];
   arxiv?: string;
   demo?: { label: string; href: string };
-  /** the conference poster, a PDF under public/posters */
-  poster?: string;
+  poster?: Poster;
 }
 
 export const ACCEPTED: Paper[] = [
@@ -25,7 +42,7 @@ export const ACCEPTED: Paper[] = [
     status: 'Presented',
     trs: [{ label: 'TR138', slug: 'technical-report-138' }],
     arxiv: 'https://arxiv.org/abs/2605.27763',
-    poster: '/posters/icml2026-hypothesis-testing-bis-poster.pdf',
+    poster: poster('icml2026-hypothesis-testing-bis-poster'),
   },
   {
     title: 'A Safe Prototype Is Not a Safety Direction: Reference Dependence and Prompt Confounds in Response-Safety Embeddings',
@@ -35,7 +52,7 @@ export const ACCEPTED: Paper[] = [
     status: 'Accepted',
     trs: [],
     arxiv: 'https://arxiv.org/abs/2610.01801',
-    poster: '/posters/neurips2026-flmsec-safe-prototype-poster.pdf',
+    poster: poster('neurips2026-flmsec-safe-prototype-poster'),
   },
 ];
 

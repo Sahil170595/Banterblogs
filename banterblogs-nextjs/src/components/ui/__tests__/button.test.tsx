@@ -99,4 +99,10 @@ describe('Button and ButtonLink', () => {
     expect(file).toContain('target="_blank"');
     expect(file).toContain('rel="noopener noreferrer"');
   });
+
+  it('opens an in-site image the same way', () => {
+    const image = renderToStaticMarkup(<ButtonLink href="/posters/poster.webp">Full size</ButtonLink>);
+    expect(image).toMatch(/^<a [^>]*href="\/posters\/poster\.webp"/);
+    expect(image).toContain('target="_blank"');
+  });
 });

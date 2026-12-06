@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import PapersPage from '@/app/papers/page';
@@ -28,19 +28,27 @@ const OWNER_PROSE = [
   'Experience, education, and the engineering that surrounds the research.',
   'The constitutional AI ecosystem these findings are built into.',
 ];
-// the three cards' preprints, then the FLMSec paper's (announced 2026-10-01)
-const ARXIV = ['https://arxiv.org/abs/2605.27763', 'https://arxiv.org/abs/2606.25097', 'https://arxiv.org/abs/2606.10154', 'https://arxiv.org/abs/2610.01801'];
+// the public papers' preprints in page order: the two accepted, then the two preprints
+const ARXIV = ['https://arxiv.org/abs/2605.27763', 'https://arxiv.org/abs/2610.01801', 'https://arxiv.org/abs/2606.25097', 'https://arxiv.org/abs/2606.10154'];
 const DEMO = 'https://huggingface.co/spaces/build-small-hackathon/quantsafe-certifier';
-// the accepted papers' posters, served from public/posters (added 2026-12-02)
-const POSTERS = ['/posters/icml2026-hypothesis-testing-bis-poster.pdf', '/posters/neurips2026-flmsec-safe-prototype-poster.pdf'];
+// the accepted papers' posters, images under public/posters shown on the page
+const POSTERS = ['/posters/icml2026-hypothesis-testing-bis-poster', '/posters/neurips2026-flmsec-safe-prototype-poster'].map((poster) => ({
+  full: `${poster}.webp`,
+  thumb: `${poster}-thumb.webp`,
+  retiredPdf: `${poster}.pdf`,
+}));
 // every evidence link on main, in order
 const EVIDENCE = [138, 144, 125, 134, 142, 134, 135, 136, 137, 123, 127, 133, 112, 114, 115, 145, 164, 130, 132, 126, 147, 140, 139];
 const LISTED_PAPERS = 12;
-// the presented paper and the two public preprints: the papers with a picture
-const PUBLISHED = 3;
-// the FLMSec paper, accepted 2026-09-30: no report in the archive backs it, so
-// no picture, so a row (R4: cards only where there is a picture)
-const ACCEPTED_ROWS = 1;
+// every public paper is a card with a picture: its poster where it has one,
+// its evidence report's figure otherwise
+const PUBLISHED = 4;
+const PUBLISHED_TITLES = [
+  'A Paired Testing Protocol for Batch-Conditioned Refusal Robustness in LLM Serving',
+  'A Safe Prototype Is Not a Safety Direction: Reference Dependence and Prompt Confounds in Response-Safety Embeddings',
+  'Speculative Decoding at Temperature Zero: A Scoped Safety-Invariance Screen with a 48,072-Sample Expansion',
+  'Quality Is Not a Safety Proxy Under Quantization',
+];
 const FLMSEC_TITLE = 'A Safe Prototype Is Not a Safety Direction: Reference Dependence and Prompt Confounds in Response-Safety Embeddings';
 // the workshop's own name, as arXiv and the camera-ready print it
 const FLMSEC_VENUE = 'NeurIPS 2026 Workshop on Foundations of Language Model Security';
@@ -53,6 +61,13 @@ const text = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ').trim()
 
 beforeAll(() => {
   markup = renderToStaticMarkup(<PapersPage />);
+  // jsdom has no modal dialogs: the two calls the poster viewer makes
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false;
+  };
 });
 // testing-library unmounts after every test, so each test mounts its own
 beforeEach(() => {
@@ -89,11 +104,7 @@ describe('papers head', () => {
     const items = [...page.querySelectorAll<HTMLElement>(`[${ENTRANCE_ITEM_ATTRIBUTE}]`)];
     expect(items).toHaveLength(PUBLISHED);
     for (const item of items) expect(item.style.getPropertyValue('--entrance-items-after')).toBe(String(HEAD_ENTRANCE_GROUPS));
-    expect(items.map((item) => item.querySelector('article')?.querySelector('h3')?.textContent)).toEqual([
-      'A Paired Testing Protocol for Batch-Conditioned Refusal Robustness in LLM Serving',
-      'Speculative Decoding at Temperature Zero: A Scoped Safety-Invariance Screen with a 48,072-Sample Expansion',
-      'Quality Is Not a Safety Proxy Under Quantization',
-    ]);
+    expect(items.map((item) => item.querySelector('article')?.querySelector('h3')?.textContent)).toEqual(PUBLISHED_TITLES);
   });
 });
 
@@ -128,32 +139,67 @@ describe('papers', () => {
     }
   });
 
-  it('links each accepted paper to its poster PDF, as a button, and every poster file exists', () => {
-    for (const poster of POSTERS) {
-      const links = [...page.querySelectorAll(`a[href="${poster}"]`)];
-      expect(links, poster).toHaveLength(1);
-      expect(text(links[0])).toContain('Poster');
-      expect(links[0].className.split(/\s+/)).toEqual(expect.arrayContaining(['pressable', 'rounded-full']));
-      expect(existsSync(join(process.cwd(), 'public', poster)), `public${poster}`).toBe(true);
-    }
+  // the owner, 2026-12-05: the posters are shown on the page, not handed over
+  // as PDF downloads
+  it('shows each accepted paper’s poster as an image that opens in place, and links no PDF', () => {
+    const cards = [...page.querySelectorAll('article.card-depth')];
+    POSTERS.forEach((poster, index) => {
+      const open = cards[index].querySelector('button[aria-haspopup="dialog"]')!;
+      expect(open.getAttribute('aria-label'), poster.thumb).toBe(`View the poster for ${PUBLISHED_TITLES[index]}`);
+      expect(open.querySelector('img')?.getAttribute('src')).toBe(poster.thumb);
+      const dialog = cards[index].querySelector('dialog')!;
+      expect(dialog.hasAttribute('open')).toBe(false);
+      const full = dialog.querySelector('img')!;
+      expect(full.getAttribute('src')).toBe(poster.full);
+      expect(full.getAttribute('alt')).toBe(`Poster for ${PUBLISHED_TITLES[index]}`);
+      // the full image is fetched when the poster is opened, not with the page
+      expect(full.getAttribute('loading')).toBe('lazy');
+      for (const file of [poster.full, poster.thumb]) expect(existsSync(join(process.cwd(), 'public', file)), `public${file}`).toBe(true);
+      expect(existsSync(join(process.cwd(), 'public', poster.retiredPdf)), `public${poster.retiredPdf}`).toBe(false);
+    });
+    expect(page.querySelectorAll('dialog')).toHaveLength(POSTERS.length);
+    expect(page.querySelector('a[href$=".pdf"]')).toBeNull();
   });
 
-  // R4 design re-judge: 10 of 12 cards were text-only boxes of uneven height,
-  // one of them filler. Cards stay only where there is a picture.
-  it('keeps cards for the public papers only, each with its evidence report picture, its title leading to the preprint', () => {
+  it('opens the poster over the page and closes it again', () => {
+    const card = page.querySelector('article.card-depth')!;
+    const dialog = card.querySelector('dialog')!;
+    fireEvent.click(card.querySelector('button[aria-haspopup="dialog"]')!);
+    expect(dialog.open).toBe(true);
+    fireEvent.click(dialog.querySelector('button[aria-label="Close the poster"]')!);
+    expect(dialog.open).toBe(false);
+    // a click on the dimmed page around the poster closes it too; one on the poster does not
+    fireEvent.click(card.querySelector('button[aria-haspopup="dialog"]')!);
+    fireEvent.click(dialog.querySelector('img')!);
+    expect(dialog.open).toBe(true);
+    fireEvent.click(dialog);
+    expect(dialog.open).toBe(false);
+  });
+
+  // The public papers came in two formats (three cards, and the FLMSec paper
+  // as a lone numbered row under the preprints), which left a hole in the grid
+  // and the second accepted paper last. One format, the accepted papers first.
+  it('sets every public paper as a card with a picture, the accepted papers first, its title leading to the preprint', () => {
     const cards = [...page.querySelectorAll('article.card-depth')];
     expect(cards).toHaveLength(PUBLISHED);
-    expect(cards.map((card) => card.querySelector('h3 a.card-link')?.getAttribute('href'))).toEqual(ARXIV.slice(0, PUBLISHED));
-    for (const card of cards) expect(card.querySelector('svg.rv')).not.toBeNull();
-    const surfaces = [...page.querySelectorAll('.card-surface')];
-    expect(surfaces).toHaveLength(PUBLISHED);
-    expect(surfaces.every((surface) => surface.querySelector('svg.rv'))).toBe(true);
+    expect(cards.map((card) => text(card.querySelector('h3')!))).toEqual(PUBLISHED_TITLES);
+    expect(cards.map((card) => card.querySelector('h3 a.card-link')?.getAttribute('href'))).toEqual(ARXIV);
+    expect(cards.map((card) => text(card.querySelector('.text-label-12-mono.rounded-full')!))).toEqual(['Presented', 'Accepted', 'Preprint', 'Preprint']);
+    cards.forEach((card, index) => {
+      const picture = index < POSTERS.length ? 'button[aria-haspopup="dialog"] img' : 'svg.rv';
+      expect(card.querySelector(picture), PUBLISHED_TITLES[index]).not.toBeNull();
+    });
+    expect(page.querySelectorAll('.card-surface')).toHaveLength(PUBLISHED);
+    // a poster card runs the width of the grid; the preprints share a row
+    const cells = cards.map((card) => card.closest('li')!.className.split(/\s+/));
+    for (const cell of cells.slice(0, POSTERS.length)) expect(cell).toContain('xl:col-span-2');
+    for (const cell of cells.slice(POSTERS.length)) expect(cell).not.toContain('xl:col-span-2');
   });
 
-  it("draws the marks of the first evidence report's own figure on its card, or its seeded picture where it has none", () => {
-    const cards = [...page.querySelectorAll('article.card-depth')];
+  it("draws the marks of the first evidence report's own figure on a card without a poster, or its seeded picture where it has none", () => {
+    const cards = [...page.querySelectorAll('article.card-depth')].slice(POSTERS.length);
     const firstEvidence = cards.map((card) => card.querySelector('a[href^="/reports/"]')!.getAttribute('href')!.replace('/reports/', ''));
-    expect(firstEvidence).toEqual(['technical-report-138', 'technical-report-144', 'technical-report-125']);
+    expect(firstEvidence).toEqual(['technical-report-144', 'technical-report-125']);
     cards.forEach((card, index) => {
       const svg = card.querySelector('svg.rv')!;
       if (reportFigure(firstEvidence[index])) {
@@ -166,21 +212,26 @@ describe('papers', () => {
     });
   });
 
-  it('sets the accepted paper without a picture and the papers in preparation as numbered hairline rows', () => {
-    for (const [section, count] of [['#published', ACCEPTED_ROWS], ['#in-preparation', IN_PREP_ROWS]] as const) {
-      const rows = [...page.querySelectorAll(`${section} article.list-row`)];
-      expect(rows, section).toHaveLength(count);
-      expect(rows.map((row) => text(row.querySelector('.font-mono')!)), section).toEqual(Array.from({ length: count }, (_, i) => String(i + 1).padStart(2, '0')));
-    }
-    const rowLinks = [...page.querySelectorAll('article.list-row h3 a.row-link')].map((a) => a.getAttribute('href'));
-    expect(rowLinks).toEqual(ARXIV.slice(PUBLISHED));
+  it('sets the papers in preparation, and only those, as numbered hairline rows', () => {
+    expect(page.querySelectorAll('#published article.list-row')).toHaveLength(0);
+    const rows = [...page.querySelectorAll('#in-preparation article.list-row')];
+    expect(rows).toHaveLength(IN_PREP_ROWS);
+    expect(rows.map((row) => text(row.querySelector('.font-mono')!))).toEqual(Array.from({ length: IN_PREP_ROWS }, (_, i) => String(i + 1).padStart(2, '0')));
+  });
+
+  // "SYNTHESIS TBD" sat on one line and "IN PREPARATION / Workshop submission"
+  // on two, by the venue's length
+  it('stacks status over venue in every row, whatever the venue’s length', () => {
+    const lines = [...page.querySelectorAll('article.list-row .text-label-12-mono.rounded-full')].map((badge) => badge.parentElement!);
+    expect(lines).toHaveLength(IN_PREP_ROWS);
+    for (const line of lines) expect(line.className.split(/\s+/)).toEqual(expect.arrayContaining(['flex-col', 'items-start']));
   });
 
   // R7: the owner's CV (2026-09-21) cites the speculative-decoding preprint by
   // its scope alone; its expansion and equivalence claims were retracted, and
   // the 57/41/2 split is a descriptive two-model share, not a causal one.
   it('describes the speculative-decoding preprint by its scope, and the safety-cost split as the descriptive share it is', () => {
-    const preprint = [...page.querySelectorAll('article')][1];
+    const preprint = [...page.querySelectorAll('article')][PUBLISHED_TITLES.findIndex((title) => title.startsWith('Speculative Decoding'))];
     expect(text(preprint)).toContain('Examines output differences and refusal behavior under temperature-zero speculative decoding.');
     expect(text(page)).toContain(
       'Across two shared anchor models, quantization, backend, and concurrency account for 57%, 41%, and 2% of normalized safety-score changes: descriptive shares, not a causal decomposition.',
@@ -211,13 +262,13 @@ describe('papers', () => {
   // the workshop decisions landed 2026-09-30: FLMSec accepted the first paper
   // on Chimera's own thesis; the other four were rejected and are revising
   it('lists the FLMSec paper as accepted, by its title and venue', () => {
-    const row = [...page.querySelectorAll('#published article.list-row')].find((el) => text(el.querySelector('h3')!) === FLMSEC_TITLE);
-    expect(row).toBeDefined();
-    const badge = row!.querySelector('.text-label-12-mono.rounded-full')!;
+    const card = [...page.querySelectorAll('#published article.card-depth')].find((el) => text(el.querySelector('h3')!) === FLMSEC_TITLE);
+    expect(card).toBeDefined();
+    const badge = card!.querySelector('.text-label-12-mono.rounded-full')!;
     expect(`${text(badge)} · ${text(badge.nextElementSibling!)}`).toBe(`Accepted · Target: ${FLMSEC_VENUE}`);
     expect(badge.className).toContain('text-status-green');
-    expect(text(row!)).toContain('safe-minus-unsafe directions reach ROC-AUC 0.588–0.793');
-    expect(row!.querySelector('h3 a.row-link')?.getAttribute('href')).toBe('https://arxiv.org/abs/2610.01801');
+    expect(text(card!)).toContain('safe-minus-unsafe directions reach ROC-AUC 0.588–0.793');
+    expect(card!.querySelector('h3 a.card-link')?.getAttribute('href')).toBe('https://arxiv.org/abs/2610.01801');
   });
 
   it('counts the four papers revising after the workshop decisions, never by title', () => {
@@ -260,7 +311,7 @@ describe('papers', () => {
     expect(grids.length).toBeGreaterThanOrEqual(2);
     for (const grid of grids) expect(grid.className.split(/\s+/)).toContain('grid-cols-1');
     const rows = [...page.querySelectorAll('article.list-row')];
-    expect(rows).toHaveLength(ACCEPTED_ROWS + IN_PREP_ROWS);
+    expect(rows).toHaveLength(IN_PREP_ROWS);
     for (const row of rows) expect(row.className).toContain('grid-cols-[auto_minmax(0,1fr)]');
   });
 
@@ -268,7 +319,7 @@ describe('papers', () => {
     expect(markup).not.toMatch(/signal-(panel|pill|divider)/);
     const bordered = [...page.querySelectorAll('*')].filter((el) => [...el.classList].some((c) => BORDER_WIDTH.test(c)));
     expect(bordered.every((el) => el.classList.contains('pressable'))).toBe(true);
-    // the hairline buttons: one per arXiv preprint, the demo, and one per poster
+    // the hairline buttons: one per arXiv preprint, the demo, and each poster's full-size link
     expect(bordered.length).toBeLessThanOrEqual(ARXIV.length + 1 + POSTERS.length);
   });
 });

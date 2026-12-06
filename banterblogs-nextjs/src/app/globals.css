@@ -1886,6 +1886,102 @@ html[data-route-to="landing"]::view-transition-new(site-header) {
 .more-details:not([open]) .more-open {
   display: none;
 }
+
+/* A paper's poster (PosterViewer.tsx). The picture on the card is a white
+   sheet on a dark page: a hairline holds its edge, and it eases closer under
+   the pointer. Pressed, the readable image opens in a modal dialog that fills
+   the screen and scrolls; the page behind dims. No display rule here: a
+   closed dialog stays display: none. */
+.poster-thumb {
+  --scale-poster-hover: 1.03;
+  /* it comes before the card's title, whose stretched link (.card-link::after)
+     would otherwise paint over it and take the press */
+  z-index: 1;
+  /* on a phone, the top of the sheet: the whole of it would fill the screen */
+  aspect-ratio: 3 / 2;
+  box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.12);
+}
+
+.poster-thumb > img {
+  transition: transform var(--duration-hover) var(--ease-strong-out);
+}
+
+.poster-thumb:hover > img {
+  transform: scale(var(--scale-poster-hover));
+}
+
+@media (min-width: 640px) {
+  /* beside the text from sm: the whole sheet, at the poster's own shape */
+  .poster-thumb {
+    aspect-ratio: 2400 / 3398;
+  }
+}
+
+.poster-dialog {
+  /* the poster's body text is about 1.25% of its width: 16px at this width */
+  --poster-readable-width: 80rem;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 3.5rem 1rem 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--foreground));
+}
+
+.poster-dialog::backdrop {
+  background: hsl(var(--background) / 0.92);
+}
+
+.poster-dialog-bar {
+  position: fixed;
+  top: 0.75rem;
+  right: 1rem;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: hsl(var(--card) / 0.9);
+  box-shadow: 0 0 0 1px hsl(var(--foreground) / 0.1);
+}
+
+.poster-dialog-image {
+  display: block;
+  width: 100%;
+  max-width: var(--poster-readable-width);
+  height: auto;
+  margin-inline: auto;
+  border-radius: 0.5rem;
+  /* the card's thumbnail, already in cache, until the full image decodes */
+  background-size: cover;
+}
+
+@keyframes poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-menu)) scale(var(--scale-reveal));
+  }
+}
+
+@keyframes poster-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+html[data-motion="on"] .poster-dialog[open] > .poster-dialog-image {
+  animation: poster-in var(--duration-enter) var(--ease-strong-out) backwards;
+}
+
+html[data-motion="on"] .poster-dialog[open]::backdrop {
+  animation: poster-backdrop-in var(--duration-base) var(--ease-strong-out) backwards;
+}
 /* end R4 layout */
 
 /* R4 a11y */

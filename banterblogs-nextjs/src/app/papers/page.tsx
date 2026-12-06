@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
 import { CiteBlock } from '@/components/CiteBlock';
 import { Reveal } from '@/components/motion/Reveal';
+import { PosterViewer } from '@/components/papers/PosterViewer';
 import { entranceItem, HEAD_ENTRANCE_GROUPS } from '@/components/motion/entrance';
 import { ReportFigure } from '@/components/reports/ReportFigure';
 import { ReportVisual } from '@/components/reports/ReportVisual';
@@ -119,11 +120,9 @@ const PREPRINT_LABEL = PUBLIC_PREPRINTS.length === 1 ? 'public preprint' : 'publ
 
 const METADATA_DESCRIPTION = `${ACCEPTED.length} workshop papers accepted · ${PUBLIC_PREPRINTS.length} ${PREPRINT_LABEL} · ${IN_PREP_COUNT} in preparation · Independent research on inference optimization, constitutional AI, and safety evaluation.`;
 
-// the public papers with an evidence report have its picture, so a card; the
-// rest are rows (R4: cards only where there is a picture)
+// every public paper has a picture (its poster, or its evidence report's
+// figure), so each is a card; the two workshop papers lead
 const PUBLIC_PAPERS = [...ACCEPTED, ...PUBLIC_PREPRINTS];
-const PUBLIC_CARDS = PUBLIC_PAPERS.filter((paper) => paper.trs.length > 0);
-const PUBLIC_ROWS = PUBLIC_PAPERS.filter((paper) => paper.trs.length === 0);
 
 export const metadata: Metadata = {
   alternates: { canonical: '/papers' },
@@ -163,10 +162,13 @@ const CROSS_LINKS: OnwardLink[] = [
 
 const ordinal = (index: number) => String(index + 1).padStart(2, '0');
 
-/** status and venue on one line */
-function StatusLine({ paper }: { paper: Paper }) {
+/**
+ * Status and venue: on one line on a card, and status over venue in a row's
+ * narrow meta column, where a line would wrap for some venues and not others.
+ */
+function StatusLine({ paper, stacked = false }: { paper: Paper; stacked?: boolean }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className={cn('flex gap-x-3 gap-y-2', stacked ? 'flex-col items-start' : 'flex-wrap items-center')}>
       <Badge tone={PAPER_STATUS_TONE[paper.status]}>{paper.status}</Badge>
       <span className="text-label-13 text-muted-foreground">
         <span className="sr-only">Target: </span>
@@ -176,19 +178,14 @@ function StatusLine({ paper }: { paper: Paper }) {
   );
 }
 
-/** the paper's own links: its preprint, its poster and its demo */
+/** the paper's own links: its preprint and its demo */
 function PaperLinks({ paper, className }: { paper: Paper; className?: string }) {
-  if (!paper.arxiv && !paper.poster && !paper.demo) return null;
+  if (!paper.arxiv && !paper.demo) return null;
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
       {paper.arxiv && (
         <ButtonLink href={paper.arxiv} size="sm" iconEnd={<ArrowUpRight className="h-3.5 w-3.5" />}>
           arXiv {paper.arxiv.replace(ARXIV_ABS, '')}
-        </ButtonLink>
-      )}
-      {paper.poster && (
-        <ButtonLink href={paper.poster} size="sm" iconEnd={<ArrowUpRight className="h-3.5 w-3.5" />}>
-          Poster <span className="text-muted-foreground">PDF</span>
         </ButtonLink>
       )}
       {paper.demo && (
@@ -249,11 +246,34 @@ function EvidencePicture({ slug }: { slug: string }) {
 }
 
 /**
- * A public paper: its evidence report's picture, status and venue, the title
- * leading to the preprint, the thesis, then its links. The only papers set as
- * cards, because they have a picture.
+ * A public paper, the one format for all of them: its picture, status and
+ * venue, the title leading to the preprint, the thesis, then its links. A
+ * paper with a poster shows it, beside the text from sm; the others show
+ * their evidence report's picture above it.
  */
 function PaperCard({ paper }: { paper: Paper }) {
+  const hasLinks = Boolean(paper.arxiv || paper.demo);
+  const body = (
+    <>
+      <StatusLine paper={paper} />
+      <h3 className="mt-3 text-heading-20 text-foreground">
+        {paper.arxiv ? <CardLink href={paper.arxiv}>{paper.title}</CardLink> : paper.title}
+        {paper.arxiv && <ArrowUpRight aria-hidden="true" className="card-arrow ml-1 inline-block h-4 w-4 align-baseline" />}
+      </h3>
+      <p className="mt-2 max-w-2xl flex-1 text-copy-14 text-muted-foreground">{paper.thesis}</p>
+      <PaperLinks paper={paper} className="mt-5" />
+      <Evidence paper={paper} className={hasLinks ? 'mt-3' : 'mt-5'} />
+      <PaperCite paper={paper} />
+    </>
+  );
+  if (paper.poster) {
+    return (
+      <Card as="article" variant="interactive" className={POSTER_CARD}>
+        <PosterViewer poster={paper.poster} title={paper.title} />
+        <div className="flex min-w-0 flex-col">{body}</div>
+      </Card>
+    );
+  }
   return (
     <Card as="article" variant="interactive" className="flex h-full flex-col">
       {/* the evidence report's picture, inset on the card without a frame of
@@ -263,25 +283,16 @@ function PaperCard({ paper }: { paper: Paper }) {
           <EvidencePicture slug={paper.trs[0].slug} />
         </div>
       )}
-      <StatusLine paper={paper} />
-      <h3 className="mt-3 text-heading-20 text-foreground">
-        {paper.arxiv ? <CardLink href={paper.arxiv}>{paper.title}</CardLink> : paper.title}
-        {paper.arxiv && <ArrowUpRight aria-hidden="true" className="card-arrow ml-1 inline-block h-4 w-4 align-baseline" />}
-      </h3>
-      <p className="mt-2 flex-1 text-copy-14 text-muted-foreground">{paper.thesis}</p>
-      <PaperLinks paper={paper} className="mt-5" />
-      <Evidence paper={paper} className={paper.arxiv || paper.poster || paper.demo ? 'mt-3' : 'mt-5'} />
-      <PaperCite paper={paper} />
+      {body}
     </Card>
   );
 }
 
 /**
- * A paper without a picture: the /show row, numbered, its title leading to
- * the preprint where there is one, the thesis and its links in the body, and
- * status, venue and evidence in the meta column.
+ * A paper in preparation: the /show row, numbered, with the thesis in the
+ * body and status, venue and evidence in the meta column.
  */
-function PaperRow({ paper, index, cite = false }: { paper: Paper; index: number; cite?: boolean }) {
+function PaperRow({ paper, index }: { paper: Paper; index: number }) {
   return (
     <ListRow
       as="article"
@@ -291,18 +302,22 @@ function PaperRow({ paper, index, cite = false }: { paper: Paper; index: number;
       description={paper.thesis}
       aside={
         <div className="space-y-3">
-          <StatusLine paper={paper} />
+          <StatusLine paper={paper} stacked />
           <Evidence paper={paper} stacked />
         </div>
       }
     >
       <PaperLinks paper={paper} className="pt-2" />
-      {cite && <PaperCite paper={paper} />}
     </ListRow>
   );
 }
 
+// two columns where the content column is wide enough for two cards (beside
+// the section's heading from lg, that is xl)
 const PAPER_GRID = 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2';
+// a poster card runs the grid's width: the sheet on the left, the text beside it
+const POSTER_CELL = 'md:col-span-2 lg:col-span-1 xl:col-span-2';
+const POSTER_CARD = 'grid h-full gap-5 sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] sm:items-start sm:gap-6 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]';
 
 export default function PapersPage() {
   return (
@@ -336,19 +351,12 @@ export default function PapersPage() {
           aside
         >
           <ul className={PAPER_GRID}>
-            {PUBLIC_CARDS.map((paper, index) => (
-              <Reveal as="li" key={paper.title} {...entranceItem(index, FIRST_PAPERS_AFTER)}>
+            {PUBLIC_PAPERS.map((paper, index) => (
+              <Reveal as="li" key={paper.title} className={paper.poster ? POSTER_CELL : undefined} {...entranceItem(index, FIRST_PAPERS_AFTER)}>
                 <PaperCard paper={paper} />
               </Reveal>
             ))}
           </ul>
-          <ol className="mt-6">
-            {PUBLIC_ROWS.map((paper, index) => (
-              <Reveal as="li" key={paper.title}>
-                <PaperRow paper={paper} index={index} cite />
-              </Reveal>
-            ))}
-          </ol>
         </Section>
 
         <Section

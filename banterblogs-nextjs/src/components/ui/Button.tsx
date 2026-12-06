@@ -85,12 +85,12 @@ export interface ButtonLinkProps extends ButtonStyle, Slots {
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 // a file served from public/, not a page: never routed or prefetched
-const isFile = (href: string) => /\.pdf$/i.test(href);
+const isFile = (href: string) => /\.(?:pdf|webp|png|jpe?g|avif)$/i.test(href);
 
 /**
  * A Button that navigates: inside the site an IntentLink, which prefetches on
- * intent rather than on sight; outside it, or to a file such as a PDF, a plain
- * link in a new tab.
+ * intent rather than on sight; outside it, or to a file such as a PDF or an
+ * image, a plain link in a new tab.
  */
 export function ButtonLink({ href, variant, size, icon, iconEnd, className, intent = true, children, ...rest }: ButtonLinkProps) {
   const content = (

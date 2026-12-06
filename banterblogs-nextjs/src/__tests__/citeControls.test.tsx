@@ -13,8 +13,8 @@ import { paperCitation, reportCitation } from '@/lib/citation';
 // naming one would break a later double-blind submission.
 
 const PAGE_SOURCE = (file: string) => fs.readFileSync(path.join(process.cwd(), 'src', 'app', file), 'utf8');
-// the public papers, in page order: the three cards, then the row
-const PUBLIC_ARXIV = ['2605.27763', '2606.25097', '2606.10154', '2610.01801'];
+// the public papers, in page order: the two workshop papers, then the two preprints
+const PUBLIC_ARXIV = ['2605.27763', '2610.01801', '2606.25097', '2606.10154'];
 const IN_PREP_ROWS = 8;
 const text = (el: Element | null) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -65,9 +65,9 @@ describe('cite controls on /papers', () => {
 
     expect(entries.map(note)).toEqual([
       'Presented at the ICML 2026 Workshop on Hypothesis Testing',
-      undefined,
-      undefined,
       'Accepted at the NeurIPS 2026 Workshop on Foundations of Language Model Security',
+      undefined,
+      undefined,
     ]);
     for (const entry of entries) {
       expect(entry).toMatch(/^@misc\{kadadekar2026[a-z]+,/);
