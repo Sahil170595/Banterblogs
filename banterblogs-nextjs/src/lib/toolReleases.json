@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-28T01:18:26Z",
+  "fetchedAt": "2026-12-26T00:22:21Z",
   "tools": [
     {
       "slug": "chimeraforge",
@@ -7,6 +7,96 @@
       "source": "https://pypi.org/pypi/chimeraforge/json",
       "notesSource": "https://github.com/Sahil170595/Chimeraforge/releases",
       "releases": [
+        {
+          "version": "0.131.0",
+          "uploadedAt": "2026-12-25T22:05:41Z",
+          "yanked": false,
+          "summary": "chimeraforge replay queue TRACE.json and chimeraforge.replay.replay_queue replay concurrent workers, bounded waiting space and…"
+        },
+        {
+          "version": "0.130.0",
+          "uploadedAt": "2026-12-25T21:28:49Z",
+          "yanked": false,
+          "summary": "chimeraforge replay residency TRACE.json and chimeraforge.replay.replay_residency select the tested pin set with the fewest cold bytes per…"
+        },
+        {
+          "version": "0.129.0",
+          "uploadedAt": "2026-12-25T20:31:59Z",
+          "yanked": false,
+          "summary": "Replay a fixed page budget and best-fit adapter slots with chimeraforge replay pools TRACE.json or chimeraforge.replay.replay_pools."
+        },
+        {
+          "version": "0.128.0",
+          "uploadedAt": "2026-12-25T19:27:28Z",
+          "yanked": false,
+          "summary": "Compare tested cache sizes with chimeraforge replay prefix-cache TRACE.json or chimeraforge.replay.replay_prefix_cache."
+        },
+        {
+          "version": "0.127.0",
+          "uploadedAt": "2026-12-25T18:21:34Z",
+          "yanked": false,
+          "summary": "Replay live prefix memory"
+        },
+        {
+          "version": "0.126.0",
+          "uploadedAt": "2026-12-12T07:22:36Z",
+          "yanked": false,
+          "summary": "Rank variants under measured deployment constraints"
+        },
+        {
+          "version": "0.125.0",
+          "uploadedAt": "2026-12-12T06:57:41Z",
+          "yanked": false,
+          "summary": "Measure recipient startup and steady inference"
+        },
+        {
+          "version": "0.124.0",
+          "uploadedAt": "2026-12-12T06:28:03Z",
+          "yanked": false,
+          "summary": "Share verified components across variants"
+        },
+        {
+          "version": "0.123.0",
+          "uploadedAt": "2026-12-12T05:53:20Z",
+          "yanked": false,
+          "summary": "Serve a staged CPU recipient"
+        },
+        {
+          "version": "0.122.0",
+          "uploadedAt": "2026-12-12T05:15:30Z",
+          "yanked": false,
+          "summary": "Plan with verified local weights"
+        },
+        {
+          "version": "0.121.0",
+          "uploadedAt": "2026-12-05T11:53:34Z",
+          "yanked": false,
+          "summary": "Standalone recipient verification"
+        },
+        {
+          "version": "0.120.0",
+          "uploadedAt": "2026-12-05T11:12:22Z",
+          "yanked": false,
+          "summary": "Atomic offline runtime staging"
+        },
+        {
+          "version": "0.119.0",
+          "uploadedAt": "2026-12-05T10:38:24Z",
+          "yanked": false,
+          "summary": "PEFT adapter admission"
+        },
+        {
+          "version": "0.118.0",
+          "uploadedAt": "2026-12-05T09:56:16Z",
+          "yanked": false,
+          "summary": "Weight-space footprint estimates"
+        },
+        {
+          "version": "0.117.0",
+          "uploadedAt": "2026-12-05T08:09:23Z",
+          "yanked": false,
+          "summary": "Offline weight-space verification"
+        },
         {
           "version": "0.116.0",
           "uploadedAt": "2026-11-27T06:42:07Z",
@@ -822,6 +912,96 @@
       "source": "https://pypi.org/pypi/quantfit/json",
       "notesSource": "https://github.com/Sahil170595/quantfit/releases",
       "releases": [
+        {
+          "version": "0.90.0",
+          "uploadedAt": "2026-12-25T18:46:14Z",
+          "yanked": false,
+          "summary": "Measure affine classifier accuracy, reconstruction error and physical storage on a common set of held-out labels."
+        },
+        {
+          "version": "0.89.0",
+          "uploadedAt": "2026-12-25T18:25:58Z",
+          "yanked": false,
+          "summary": "Allocate per-matrix SVD ranks to minimize measured squared error under a complete on-disk byte budget."
+        },
+        {
+          "version": "0.88.0",
+          "uploadedAt": "2026-12-25T18:09:24Z",
+          "yanked": false,
+          "summary": "Store a quantized task mean and separate grouped offsets or compare with direct grouped quantization."
+        },
+        {
+          "version": "0.87.0",
+          "uploadedAt": "2026-12-25T17:51:07Z",
+          "yanked": false,
+          "summary": "Build a standalone TIES checkpoint from compatible donors, with explicit trimming, sign election, donor weights and scale."
+        },
+        {
+          "version": "0.86.0",
+          "uploadedAt": "2026-12-25T17:18:39Z",
+          "yanked": false,
+          "summary": "Compare task vectors before merging and locate donor pairs with negative alignment by tensor."
+        },
+        {
+          "version": "0.85.0",
+          "uploadedAt": "2026-12-12T07:02:44Z",
+          "yanked": false,
+          "summary": "Decode complete shallow classifiers from invariant donor moments."
+        },
+        {
+          "version": "0.84.0",
+          "uploadedAt": "2026-12-12T06:32:56Z",
+          "yanked": false,
+          "summary": "Translate held-out classifier heads from archived pairs."
+        },
+        {
+          "version": "0.83.0",
+          "uploadedAt": "2026-12-12T06:03:43Z",
+          "yanked": false,
+          "summary": "Stream indexed checkpoint deltas through bounded buffers."
+        },
+        {
+          "version": "0.82.0",
+          "uploadedAt": "2026-12-12T05:42:07Z",
+          "yanked": false,
+          "summary": "Interchange ordinary PEFT linear LoRA adapters."
+        },
+        {
+          "version": "0.81.0",
+          "uploadedAt": "2026-12-12T05:08:15Z",
+          "yanked": false,
+          "summary": "Encode low-rank matrix deltas with dense biases."
+        },
+        {
+          "version": "0.80.0",
+          "uploadedAt": "2026-12-05T10:44:49Z",
+          "yanked": false,
+          "summary": "Compare compiled, randomized, shuffled, wrong-donor, labeled and output-only classifier heads on the same held-out cases."
+        },
+        {
+          "version": "0.79.0",
+          "uploadedAt": "2026-12-05T10:08:07Z",
+          "yanked": false,
+          "summary": "Fit a paired affine feature map, compose the donor classifier weights and bias, and export a narrower standalone recipient."
+        },
+        {
+          "version": "0.78.0",
+          "uploadedAt": "2026-12-05T09:43:52Z",
+          "yanked": false,
+          "summary": "Encode floating-point task updates with deterministic signed 4-bit or 8-bit group codes and stored scales."
+        },
+        {
+          "version": "0.77.0",
+          "uploadedAt": "2026-12-05T09:06:47Z",
+          "yanked": false,
+          "summary": "Export a floating-point task vector from compatible SafeTensors weights and apply positive, negative, fractional or zero scales."
+        },
+        {
+          "version": "0.76.0",
+          "uploadedAt": "2026-12-05T08:32:42Z",
+          "yanked": false,
+          "summary": "Add Python encode/decode and matching weightspace CLI commands for byte-exact SafeTensors checkpoint deltas."
+        },
         {
           "version": "0.75.0",
           "uploadedAt": "2026-11-27T06:03:32Z",

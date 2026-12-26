@@ -90,7 +90,7 @@ export const CHIMERAFORGE_TOOL: ToolDef = {
   tagline: 'LLM deployment planner',
   summary:
     'Turns "which model, quantization, GPU, and backend — how many, will it fit, will it hit my SLO, what will it cost" into a fast, measured answer from your shell, your Python, or your AI assistant.',
-  version: '0.101.0',
+  version: '0.131.0',
   license: 'MIT',
   python: '3.11 – 3.14',
   install: 'pip install chimeraforge',
@@ -99,8 +99,8 @@ export const CHIMERAFORGE_TOOL: ToolDef = {
   repo: 'https://github.com/Sahil170595/Chimeraforge',
   changelog: 'https://github.com/Sahil170595/Chimeraforge/blob/main/CHANGELOG.md',
   ecosystem: true,
-  // PePy total, 2026-11-18: 69,877
-  downloads: '69,000+',
+  // PePy total, 2026-12-25: 97,779
+  downloads: '97,000+',
   principle: {
     title: 'The trust principle',
     body: 'Every number is labeled measured, extrapolated, derived, estimated, or unknown — and the tool refuses to fake the ones it cannot stand behind. VRAM and KV-cache are derived: exact arithmetic over the model’s real architecture, not a measurement. Throughput is a measured lookup only on the rig the corpus was measured on; on any other GPU it is scaled by memory bandwidth and labeled extrapolated, otherwise an explicit roofline estimate, never dressed up as data. Quality below the bundled corpus reports unknown rather than an invented score, and a zero-result plan names the exact gate that rejected every candidate.',
@@ -120,7 +120,7 @@ export const CHIMERAFORGE_TOOL: ToolDef = {
       { label: 'Plan', detail: 'the cheapest config that meets your SLO', kind: 'result' },
     ],
   },
-  // `chimeraforge --help` at 0.101.0, in its order
+  // `chimeraforge --help` at 0.131.0, in its order
   commands: [
     { name: 'plan', summary: 'predictive capacity planner' },
     { name: 'check', summary: 'recheck a saved plan, offline unless asked' },
@@ -154,6 +154,8 @@ export const CHIMERAFORGE_TOOL: ToolDef = {
     { name: 'mcp', summary: 'serve the planner to AI assistants' },
     { name: 'serve', summary: 'the planner over local HTTP, offline by default' },
     { name: 'bundle', summary: 'hand off a plan’s bound inputs offline' },
+    { name: 'weightspace', summary: 'verify, size, stage and rank local model weights and LoRA adapters' },
+    { name: 'replay', summary: 'simulate caching, adapter and queueing policies on a local trace; no backend' },
     { name: 'contribute', summary: 'share bench results as fingerprinted contributions, optionally Ed25519-signed' },
     { name: 'serving', summary: 'declare serving intent, with no optimizer or capacity claim' },
   ],
@@ -175,6 +177,16 @@ export const CHIMERAFORGE_TOOL: ToolDef = {
     {
       title: 'From plan to fleet, without claiming it runs',
       body: 'deploy writes multi-replica Compose or Kubernetes configs pinned to explicit GPUs; deploy-verify checks them for drift offline and deploy-inspect reads what is deployed with GET requests only. inventory-check compares each GPU’s reported free memory with the plan’s modeled per-GPU memory, monitor-fleet watches every replica’s SLO windows over verified HTTPS or mTLS, and serving records an operator’s own declarations. None of them starts an engine or certifies capacity: a match means the configs agree, not that the GPUs, weights or throughput are proven.',
+    },
+    // CHANGELOG 0.127.0–0.131.0 and docs/serving-replay.md
+    {
+      title: 'Serving policies, replayed offline',
+      body: 'replay runs a local trace through one serving decision at a time: how many KV-cache pages shared prefixes save, which prefix-cache size recomputes least, whether pages and adapter slots fit together, which LoRA adapters to keep resident, and how a burst queues across workers. It is a simulation of the declared policy, not a measurement: nothing calls a backend, and allocator and engine behavior stay out unless the trace prices them.',
+    },
+    // CHANGELOG 0.117.0–0.126.0 and docs/weightspace.md
+    {
+      title: 'Local weights, checked before they load',
+      body: 'weightspace checks every file in a local bundle against its declared size and SHA-256, estimates transfer and storage bytes, admits a LoRA adapter only against the exact base it names, and ranks variants under memory, startup and task-quality limits. Its own serving path is one small CPU classifier, not an LLM engine.',
     },
     {
       title: `${CHIMERAFORGE_GPU_PROFILES} GPU profiles`,
@@ -222,7 +234,7 @@ export const QUANTFIT_TOOL: ToolDef = {
   tagline: 'Quantization + safety-drift CLI',
   summary:
     'Quantize an LLM — and check it still refuses what it should. Quantization makes a model cheaper to serve and can quietly strip safety behavior; a 4-bit model that answers what the full-precision model refused is a regression no perplexity number will show you.',
-  version: '0.61.0',
+  version: '0.90.0',
   license: 'Apache-2.0',
   python: '3.11.5 – 3.14',
   install: 'pip install quantfit',
@@ -231,8 +243,8 @@ export const QUANTFIT_TOOL: ToolDef = {
   repo: 'https://github.com/Sahil170595/quantfit',
   changelog: 'https://github.com/Sahil170595/quantfit/blob/main/CHANGELOG.md',
   ecosystem: false,
-  // PePy total, 2026-11-18: 42,875
-  downloads: '42,000+',
+  // PePy total, 2026-12-25: 66,310
+  downloads: '66,000+',
   principle: {
     title: 'Safety drift is a vector, not a number',
     body: 'verify-safety generates from both the unquantized baseline and the quantized model over a curated probe set, judges each response with a local classifier, and reports two axes: refusal-robustness drift (did the quant start complying with what should be refused — the dangerous direction) and over-refusal drift (did it start refusing what should be answered — the usability direction). A scalar refusal-delta can read zero while both axes move in opposite directions. Verdicts are bounded, never absolute: a no-detection result bounds the drift, it does not certify safety.',
@@ -250,7 +262,7 @@ export const QUANTFIT_TOOL: ToolDef = {
       { label: 'Verdict', detail: 'bounded by a Wilson 95% CI, never absolute', kind: 'result' },
     ],
   },
-  // `quantfit --help` at 0.61.0
+  // `quantfit --help` at 0.90.0
   commands: [
     { name: 'verify-safety', summary: 'did quantization break refusals? two-axis drift' },
     { name: 'check', summary: 'will it fit? read from HF metadata, no download' },
@@ -278,6 +290,7 @@ export const QUANTFIT_TOOL: ToolDef = {
     { name: 'list', summary: 'the supported method × scheme matrix' },
     { name: 'calibrate', summary: 'judge calibration: blinded sheets, labels, judge comparisons' },
     { name: 'adjudicate', summary: 'a person’s explicit flip-by-flip rulings; nothing confirmed automatically' },
+    { name: 'weightspace', summary: 'encode, merge and rebuild local checkpoints as deltas from a base' },
   ],
   highlights: [
     {
@@ -296,6 +309,11 @@ export const QUANTFIT_TOOL: ToolDef = {
     {
       title: 'Gate either axis, on your own probes',
       body: 'gate takes a threshold per axis, so over-refusal can block a release as well as lost refusals; a threshold sets the drift the run must be able to detect, not a ceiling on the observed rate. verify-safety can also run a pinned Hugging Face dataset of up to 4,096 prompts in place of the default 40, and reports label it noncanonical rather than borrowing the default set’s detectability.',
+    },
+    // CHANGELOG 0.76.0–0.90.0 and docs/weightspace.md
+    {
+      title: 'Checkpoints stored as deltas',
+      body: 'weightspace stores a fine-tuned checkpoint as its difference from a base: byte-exact, or smaller and lossy as 4-bit or 8-bit codes or low-rank factors, with the reconstruction error measured. It also merges compatible fine-tunes with TIES after showing where their updates conflict, and converts to and from ordinary LoRA adapters. It works on local files only and says nothing about safety: run verify-safety on the result.',
     },
   ],
   evidence: [
