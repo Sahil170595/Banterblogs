@@ -157,6 +157,8 @@ const RETIRED_CLAIMS = [
   'SCORM/Vanta',
   // Triton #12350 (2026-10-20) and #12462 (2026-10-22) merged
   'six merged upstream fixes',
+  // vLLM #70714 merged (2026-12-05)
+  'eight merged upstream fixes',
   // the owner confirmed a cumulative score
   'SGPA',
 ];
@@ -175,7 +177,7 @@ describe('work page résumé currency', () => {
     for (const fact of [
       '2 workshop-accepted papers (the ICML 2026 Workshop on Hypothesis Testing and the NeurIPS 2026 Workshop on Foundations of Language Model Security), 2 public arXiv preprints',
       '4 public RL/evaluation projects',
-      'eight merged upstream fixes',
+      'nine merged upstream fixes',
       '30 Hugging Face models',
       'Hugging Face — 30 model releases',
       '7 Qwen RL-study checkpoints',
@@ -199,11 +201,13 @@ describe('work page résumé currency', () => {
   });
 
   // résumé v8 lists five merged fixes; #199075 landed on 2026-10-02 (0055968),
-  // Triton #12350 on 2026-10-20 (29ef3c3) and #12462 on 2026-10-22 (389dd29)
+  // Triton #12350 on 2026-10-20 (29ef3c3) and #12462 on 2026-10-22 (389dd29),
+  // vLLM #70714 on 2026-12-05 (1c6a23c)
   it('lists every upstream fix with its true state', () => {
     const entries = Object.fromEntries(RESEARCH.map((item) => [item.label, item.href]));
     for (const [label, href] of [
       ['vLLM PR #45207 — merged', 'https://github.com/vllm-project/vllm/pull/45207'],
+      ['vLLM PR #70714 — merged', 'https://github.com/vllm-project/vllm/pull/70714'],
       ['PyTorch PR #175562 — merged', 'https://github.com/pytorch/pytorch/pull/175562'],
       ['PyTorch PR #190555 — merged', 'https://github.com/pytorch/pytorch/pull/190555'],
       ['Ollama PR #16669 — merged', 'https://github.com/ollama/ollama/pull/16669'],
@@ -214,7 +218,7 @@ describe('work page résumé currency', () => {
     ]) {
       expect(entries[label], label).toBe(href);
     }
-    expect(RESEARCH.filter((item) => / — merged$/.test(item.label))).toHaveLength(8);
+    expect(RESEARCH.filter((item) => / — merged$/.test(item.label))).toHaveLength(9);
   });
 
   // GitHub profile and résumé v9 (2026-10-28): the current role. The owner chose

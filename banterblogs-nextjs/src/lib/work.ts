@@ -31,7 +31,7 @@ export const COMBINED_PYPI_DOWNLOADS = `${Math.floor(
   [CHIMERAFORGE_TOOL, QUANTFIT_TOOL].reduce((sum, tool) => sum + downloadFloor(tool.downloads ?? ''), 0) / THOUSAND,
 )}K+`;
 
-export const HERO_SUMMARY = `Founding RL Researcher at SimpleClosure since October 2026. Architected Attunica's AWS clinical platform, live in 2 pilots including a 120-therapist clinic; at GhostEye (YC S25), shipped Beacon to 8 pilots (5 enterprise), cutting LLM costs 30–80%. Built Chimera, a six-subsystem constitutional AI platform backed by ${REPORTS.DISPLAY} reports / ${MEASUREMENTS.SHORT} measurements, 2 workshop-accepted papers (the ICML 2026 Workshop on Hypothesis Testing and the NeurIPS 2026 Workshop on Foundations of Language Model Security), 2 public arXiv preprints, 4 public RL/evaluation projects, eight merged upstream fixes, ${HUGGING_FACE_MODELS} Hugging Face models, and two PyPI tools with ${COMBINED_PYPI_DOWNLOADS} downloads.`;
+export const HERO_SUMMARY = `Founding RL Researcher at SimpleClosure since October 2026. Architected Attunica's AWS clinical platform, live in 2 pilots including a 120-therapist clinic; at GhostEye (YC S25), shipped Beacon to 8 pilots (5 enterprise), cutting LLM costs 30–80%. Built Chimera, a six-subsystem constitutional AI platform backed by ${REPORTS.DISPLAY} reports / ${MEASUREMENTS.SHORT} measurements, 2 workshop-accepted papers (the ICML 2026 Workshop on Hypothesis Testing and the NeurIPS 2026 Workshop on Foundations of Language Model Security), 2 public arXiv preprints, 4 public RL/evaluation projects, nine merged upstream fixes, ${HUGGING_FACE_MODELS} Hugging Face models, and two PyPI tools with ${COMBINED_PYPI_DOWNLOADS} downloads.`;
 
 /** a screenshot of a page this site hosts, captured from a production build by scripts/capture-work-visuals.mjs */
 export interface WorkVisual {
@@ -151,9 +151,9 @@ export const RESEARCH: ResearchItem[] = [
   {
     label: 'Chimeraforge — LLM deployment planner',
     href: 'https://pypi.org/project/chimeraforge/',
-    // tests: pytest --collect-only tests/ at v0.101.0 collected 6,099 with no
-    // errors, 2026-11-18; the README still says 3,828
-    meta: `v${CHIMERAFORGE_TOOL.version} · ${CHIMERAFORGE_TOOL.downloads} downloads · 6,000+ tests`,
+    // tests: pytest --collect-only tests/ at v0.131.0 collected 6,598 with no
+    // errors, 2026-12-25
+    meta: `v${CHIMERAFORGE_TOOL.version} · ${CHIMERAFORGE_TOOL.downloads} downloads · 6,500+ tests`,
     bullets: [
       `A ${CHIMERAFORGE_TOOL.commands.length}-command CLI/Python/MCP planner (five MCP tools) with GPU discovery and platform-aware unified-memory budgets; it ingests JSONL or live vLLM/SGLang telemetry; searches model × quantization × backend × GPU/TP/PP plans across heterogeneous fleets; propagates weakest-source evidence; predicts VRAM, TTFT/TPOT, throughput, KV-cache/offload, prefix caching, multi-LoRA, cost, and energy; and emits vLLM/TGI/SGLang/Ollama launch commands, API break-even, and provenance briefs.`,
       'Made its evidence hierarchy executable: every estimate is labeled measured, extrapolated, derived, estimated, or unknown; validation separates in-corpus lookup from out-of-sample estimates, and --expect-fingerprint aborts if the pre-registered matrix changes. Validated on within-registry record-level holdouts: VRAM R²=.968, throughput R²=.859, composite quality RMSE=.062 (0–1 scale), latency MAPE=1.05%; stale prices and unsupported estimates fail closed.',
@@ -168,10 +168,10 @@ export const RESEARCH: ResearchItem[] = [
   {
     label: 'quantfit — quantization safety measurement CLI',
     href: 'https://pypi.org/project/quantfit/',
-    // tests: pytest --collect-only at v0.61.0 collected 4,199 (6 deselected) with
+    // tests: pytest --collect-only at v0.90.0 collected 4,903 (6 deselected) with
     // no errors once hypothesis, which CI installs beside the dev extra, was
-    // present, 2026-11-18
-    meta: `v${QUANTFIT_TOOL.version} · ${QUANTFIT_TOOL.downloads} downloads · 4,100+ tests`,
+    // present, 2026-12-25
+    meta: `v${QUANTFIT_TOOL.version} · ${QUANTFIT_TOOL.downloads} downloads · 4,900+ tests`,
     bullets: [
       'Implements QSR spec v0, a versioned quantization-safety measurement protocol, across AWQ/GPTQ/SmoothQuant/FP8/RTN/GGUF with capacity preflight; its two-axis release gate (refusal robustness + over-refusal) uses at-risk denominators, Wilson CIs/power and minimum-detectable-effect checks, revision-pinned artifacts, exact-engine provenance, stable JSON/exit codes, and JUnit where unmeasured axes skip rather than pass.',
       'Completed a 15-target screen (14 measured; 0 dangerous-axis regressions across 12 GGUF + 2 compressed-tensor targets) with a passing sensitivity control; calibrated and replaced a judge with 56.2% false positives, then human-adjudicated 11 flags (6 real, 5 judge errors), preventing an approximately 2× overclaim. Cross-hardware T0 replications invalidated an apparent safety breach, so I voided the result rather than publish it.',
@@ -216,6 +216,14 @@ export const RESEARCH: ResearchItem[] = [
       'Merged vLLM PR #45207 (benchislett-approved, merge 55da232): fixed a KV-cache page-size unification crash for hybrid Mamba/attention models by preserving Mamba block granularity while padding pages through page_size_padded; regression test added (fixes #43626), then independently reproduced on NVFP4 + DFlash speculative serving.',
     ],
     evidence: [{ label: 'Fixes vLLM #43626', href: 'https://github.com/vllm-project/vllm/issues/43626' }],
+  },
+  {
+    label: 'vLLM PR #70714 — merged',
+    href: 'https://github.com/vllm-project/vllm/pull/70714',
+    bullets: [
+      'Merged vLLM PR #70714 (bigPYJ1151-approved, 1c6a23c; CPU): Qwen3.5’s Gated DeltaNet layers now save their reusable prefix state during BF16 prefill, so a 719-token prompt takes one prefill step instead of three. On an i9-13980HX with Qwen3.5-0.8B, median time to first token fell 20% on a fresh prompt and 36% on 132 new tokens after a 576-token cache hit (3–4 pairs each), with identical token IDs in all 14 paired completions.',
+    ],
+    evidence: [{ label: 'Tracking issue vLLM #69699', href: 'https://github.com/vllm-project/vllm/issues/69699' }],
   },
   {
     label: 'PyTorch PR #175562 — merged',
