@@ -25,7 +25,7 @@ export const ECOSYSTEM: EcosystemRepo[] = [
   {
     name: 'Chimeraforge',
     lang: 'Python, Rust',
-    what: `LLM deployment optimizer on PyPI (v${CHIMERAFORGE_TOOL.version}). Model-agnostic 5-gate capacity planner (VRAM, Quality, Safety, Latency, Cost) — plans any registry / Ollama / HuggingFace model across ${CHIMERAFORGE_GPU_PROFILES} GPU profiles, and serves the same numbers to AI assistants over MCP.`,
+    what: `LLM deployment optimizer on PyPI (v${CHIMERAFORGE_TOOL.version}). Model-agnostic 5-gate capacity planner (VRAM, Quality, Safety, Latency, Budget) — plans any registry / Ollama / HuggingFace model across ${CHIMERAFORGE_GPU_PROFILES} GPU profiles, and serves the same numbers to AI assistants over MCP.`,
   },
   {
     name: 'Chimera Multi-Agent',
@@ -54,7 +54,7 @@ export const ECOSYSTEM: EcosystemRepo[] = [
   },
   {
     name: 'Project Wyvern',
-    lang: 'Python, Rust, ROS 2',
+    lang: 'Python',
     what: 'Embodied autonomy plane. Governed mission execution between Chimera control and PX4/ArduPilot — 5-tier authority hierarchy, cryptographic mission replay, OpenAPI 3.1 mission contract. Phase 0 specs complete; SIM-ONLY MVP in progress on PX4 + Gazebo.',
   },
 ];
