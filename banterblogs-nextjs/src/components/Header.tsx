@@ -60,7 +60,7 @@ export function Header() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const pathname = usePathname();
-  // On the galactic landing the nav floats transparent over the scene —
+  // On the landing the nav floats transparent over the film —
   // full-bleed space, nothing boxed off. Everywhere else it's the standard
   // sticky blurred bar.
   const isLanding = pathname === '/';
@@ -225,7 +225,7 @@ export function Header() {
             // capped to the space under the 72px bar and scrollable, so the last
             // links stay reachable on short screens
             className={cn(
-              'max-h-[calc(100svh-72px)] overflow-y-auto overscroll-contain border-t border-border/60 bg-background/95 backdrop-blur lg:hidden',
+              'max-h-[calc(100svh-72px)] overflow-y-auto overscroll-contain border-t border-border/60 bg-background lg:hidden',
               isLanding && 'h-[calc(100svh-72px)]',
             )}
           >

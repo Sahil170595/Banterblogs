@@ -182,6 +182,20 @@ describe('header navigation state', () => {
     expect(icons.className.split(/\s+/)).toEqual(expect.arrayContaining(['hidden', 'xl:flex']));
   });
 
+  // the bar around it is a backdrop root, so nothing behind the panel can be
+  // blurred: a sheet that is a little see-through shows the page's words
+  it('opens the menu on an opaque sheet, on the landing and inside', () => {
+    for (const at of ['/', '/reports']) {
+      pathname.current = at;
+      const { getByRole, container } = render(<Header />);
+      fireEvent.click(getByRole('button', { name: 'Toggle navigation' }));
+      const sheet = container.querySelector('#mobile-nav')!.className.split(/\s+/);
+      expect(sheet, at).toContain('bg-background');
+      expect(sheet, at).not.toContain('backdrop-blur');
+      cleanup();
+    }
+  });
+
   it('returns focus to the menu toggle when Escape closes the mobile menu', () => {
     const { getByRole, container } = render(<Header />);
     const toggle = getByRole('button', { name: 'Toggle navigation' });
