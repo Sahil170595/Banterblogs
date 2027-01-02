@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import nextConfig from '../../next.config';
 
-// /home was the scrollable overview that predates the galactic landing. Two
+// /home was the scrollable overview that predates today's landing. Two
 // front doors split the site's first impression, so the path now redirects to
 // the landing and nothing links to it.
 

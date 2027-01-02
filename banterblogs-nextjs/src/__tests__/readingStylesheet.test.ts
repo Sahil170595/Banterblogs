@@ -15,6 +15,9 @@ import readingConfig from '../../tailwind.reading.config';
 // components and nothing else.
 
 const ROOT = process.cwd();
+// four compiles of the whole site's classes: ~2 s alone, past vitest's 5 s
+// default when every worker is busy
+const FULL_COMPILE_TIMEOUT_MS = 30_000;
 const SRC = path.join(ROOT, 'src');
 const read = (file: string) => fs.readFileSync(path.join(SRC, file), 'utf8');
 const GLOBALS = read('app/globals.css');
@@ -72,7 +75,7 @@ describe('reading stylesheet', () => {
   // reading.css naming one, a build that processed it first compiled
   // globals.css against the reading config ("rounded-3xl does not exist").
   // Each sheet names its own config, so the order cannot matter.
-  it('compiles both sheets with one plugin instance in either order, each against its own config', async () => {
+  it('compiles both sheets with one plugin instance in either order, each against its own config', { timeout: FULL_COMPILE_TIMEOUT_MS }, async () => {
     expect(GLOBALS).toMatch(/^@config "\.\.\/\.\.\/tailwind\.config\.ts";/m);
     const plugin = tailwindcss();
     const compile = async (file: 'globals' | 'reading') =>

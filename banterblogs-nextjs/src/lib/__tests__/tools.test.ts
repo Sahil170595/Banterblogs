@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
+import { REPORT_CATALOG } from '../reports/catalog';
 import { TOOLS, toolBySlug } from '../tools';
 import { toolJsonLd } from '../toolJsonLd';
 
@@ -65,11 +66,10 @@ describe('tools data module', () => {
 
   it('cites only report slugs that exist in the catalog', () => {
     // a dead /reports/<slug> link is worse than no evidence link at all
-    const meta = fs.readFileSync(path.join(SRC, 'lib', 'reports', 'meta.ts'), 'utf8');
     for (const tool of TOOLS) {
       for (const { reports } of tool.evidence) {
         for (const slug of reports) {
-          expect(meta, `${tool.slug} cites missing report ${slug}`).toContain(`'${slug}':`);
+          expect(REPORT_CATALOG, `${tool.slug} cites missing report ${slug}`).toHaveProperty(slug);
         }
       }
     }

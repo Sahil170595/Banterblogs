@@ -1,0 +1,15 @@
+{
+  "card": {
+    "field": [
+      "Constitutional AI",
+      "LLM serving-safety research"
+    ],
+    "name": "Chimeraforge",
+    "facts": [
+      "55 technical reports",
+      "1,463,000+ measurements"
+    ],
+    "site": "chimeraforge.vercel.app"
+  },
+  "sha256": "3ecf22a47dc3e5338bb6e6bb0293c3c0d07495b3ce4490d81101f4aca356e681"
+}

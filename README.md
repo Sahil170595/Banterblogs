@@ -33,12 +33,12 @@ Chimeraforge documents work across nine repositories:
 |---|---|
 | **Banterpacks** | Core monorepo — JARVIS gateway, constitutional router (TDD002), debate engine (Chimera), Rust runtime (TDD005) with ZK proofs + BFT, RLAIF alignment loop, authoring. |
 | **Banterhearts** | ML research platform — inference API, benchmarking, AutoOpt agent, safety evaluation. Current counts: https://chimeraforge.vercel.app/reports.json |
-| **Chimeraforge (PyPI)** | LLM deployment optimizer on PyPI (v0.131.0). Model-agnostic 5-gate capacity planner (VRAM, quality, safety opt-in, latency, cost) — plans any registry / Ollama / HuggingFace model across 50 GPU profiles, and serves the same numbers to AI assistants over MCP. Every number labeled `measured` / `extrapolated` / `derived` / `estimated` / `unknown`. |
+| **Chimeraforge (PyPI)** | LLM deployment optimizer on PyPI (v0.131.0). Model-agnostic 5-gate capacity planner (VRAM, quality, safety opt-in, latency, budget) — plans any registry / Ollama / HuggingFace model across 50 GPU profiles, and serves the same numbers to AI assistants over MCP. Every number labeled `measured` / `extrapolated` / `derived` / `estimated` / `unknown`. |
 | **Chimera Multi-Agent** | Muse Protocol — 6-agent content pipeline + observability control plane (OTel, ClickHouse, Datadog). |
 | **Chimeradroid** | Unity/C# Android companion — voice, chat, tool approval, session handoff, mesh networking. |
 | **Echo** | Messaging channel adapters — Slack, Discord, Telegram, WhatsApp, and email bridges to JARVIS. |
 | **JARVIS Console** | Next.js web console — chat, control room, cognitive ELO dashboard, admin panels. |
-| **Project Wyvern** | Embodied autonomy — governed mission-execution plane between Chimera control and PX4/ArduPilot. SIM-ONLY MVP on PX4 + ROS 2 + Gazebo. |
+| **Project Wyvern** | Embodied autonomy — governed mission-execution plane between Chimera control and PX4/ArduPilot. SIM-ONLY MVP on PX4 + Gazebo. |
 | **Banterblogs** | This repository. Development log and research archive. |
 
 ### Standalone tools
@@ -89,7 +89,7 @@ npm run dev
 
 Open [localhost:3000](http://localhost:3000).
 
-To enable the research hub, copy `env.example` to `.env.local` and set `REPORTS_ENABLED=true`.
+The research hub is on by default; `REPORTS_ENABLED=false` in `.env.local` turns it off.
 
 ---
 

@@ -30,12 +30,22 @@ const shifts = (page: Page) => page.evaluate(() => (window as unknown as { __shi
 const header = (page: Page) => page.locator('.report-figure .report-hero svg text[text-anchor="end"]').first();
 const control = (page: Page, legend: string) => page.getByRole('group', { name: legend });
 
+/** Opens a report whose control works. A busy machine is idle on the network for a while before it asks for the control's code. */
+async function openWithControl(page: Page, path: string) {
+  await page.goto(path, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => {
+    const fieldset = document.querySelector('fieldset.report-explore');
+    // what React leaves on an element that it has taken over
+    return fieldset !== null && Object.keys(fieldset).some((key) => key.startsWith('__reactProps'));
+  });
+}
+
 for (const report of EXPLORABLES) {
   test.describe(report.path, () => {
     test('opens on the report figure with its control in place, and nothing shifts on load or on a choice', async ({ page }) => {
       const errors = collectErrors(page);
       await page.addInitScript(watchShifts);
-      await page.goto(report.path, { waitUntil: 'networkidle' });
+      await openWithControl(page, report.path);
 
       await expect(control(page, report.legend)).toBeVisible();
       await expect(page.getByRole('radio', { name: report.initial, exact: true })).toBeChecked();
@@ -52,7 +62,7 @@ for (const report of EXPLORABLES) {
     });
 
     test('works from the keyboard: Tab enters on the choice, an arrow key moves it, the live region says what is shown', async ({ page }) => {
-      await page.goto(report.path, { waitUntil: 'networkidle' });
+      await openWithControl(page, report.path);
       const live = page.locator('.report-figure [aria-live="polite"]');
       await expect(live).toBeVisible();
       await expect(live).toHaveText(new RegExp(`^Showing .*${report.initial}: .+\\.$`));
@@ -77,11 +87,11 @@ for (const report of EXPLORABLES) {
         return page.evaluate(() => document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.closest('.report-hero')).length);
       };
       await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.goto(report.path, { waitUntil: 'networkidle' });
+      await openWithControl(page, report.path);
       expect(await running()).toBeGreaterThan(0);
 
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto(report.path, { waitUntil: 'networkidle' });
+      await openWithControl(page, report.path);
       expect(await running()).toBe(0);
     });
   });
@@ -103,19 +113,19 @@ test.describe('without script', () => {
 
 test('loads the control only on the report pages that draw one', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'what loads does not depend on the viewport');
-  const scriptsOf = async (path: string) => {
+  const scriptsOf = async (path: string, open: (page: Page, path: string) => Promise<unknown>) => {
     const urls = new Set<string>();
     const record = (response: { url(): string; request(): { resourceType(): string } }) => {
       if (response.request().resourceType() === 'script') urls.add(new URL(response.url()).pathname);
     };
     page.on('response', record);
-    await page.goto(path, { waitUntil: 'networkidle' });
+    await open(page, path);
     page.off('response', record);
     return urls;
   };
-  const plain = await scriptsOf(PLAIN_REPORT);
+  const plain = await scriptsOf(PLAIN_REPORT, () => page.goto(PLAIN_REPORT, { waitUntil: 'networkidle' }));
   for (const report of EXPLORABLES) {
-    const own = [...(await scriptsOf(report.path))].filter((url) => !plain.has(url));
+    const own = [...(await scriptsOf(report.path, openWithControl))].filter((url) => !plain.has(url));
     // one chunk of its own, and it is the control's
     expect(own, report.path).toHaveLength(1);
     const source = await (await page.request.get(own[0])).text();

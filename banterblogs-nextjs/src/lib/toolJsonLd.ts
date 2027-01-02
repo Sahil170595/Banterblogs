@@ -1,7 +1,7 @@
 import type { ToolDef } from './tools';
 
 // schema.org payload for a tool page. Sibling of reports/[id]/schema.org.json.ts
-// and components/galactic/landingJsonLd.ts — derived from tools.ts so the
+// and components/landing/landingJsonLd.ts — derived from tools.ts so the
 // structured data cannot drift from the rendered page.
 
 const SITE = 'https://chimeraforge.vercel.app';

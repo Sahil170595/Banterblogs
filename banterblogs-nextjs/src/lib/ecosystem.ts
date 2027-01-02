@@ -1,8 +1,7 @@
 // The Chimera ecosystem's nodes: the constitutional core and the nine
-// repositories around it. The landing's star systems
-// (components/galactic/systems.ts) and the /platform map
-// (components/platform/EcosystemMap.tsx) both read their names and roles
-// from here, so the two cannot drift. Who calls whom is in
+// repositories around it. The landing's acts (components/landing/actCopy.ts)
+// and the /platform map (components/platform/EcosystemMap.tsx) both read
+// their names and roles from here, so the two cannot drift. Who calls whom is in
 // components/platform/connections.ts.
 import { GITHUB_URLS, MEASUREMENTS, PYPI_URL, REPORTS } from '@/lib/constants';
 
@@ -48,7 +47,7 @@ export const ECOSYSTEM_CORE: EcosystemNode = {
   stack: 'Python · Rust',
 };
 
-// In the landing's order (the three anchors, then outward by orbit).
+// In the order the landing's film visits them (components/landing/acts.ts).
 export const ECOSYSTEM_SYSTEMS: readonly EcosystemSystem[] = [
   {
     // repository is private; the dev-log hub tells its story
@@ -69,12 +68,13 @@ export const ECOSYSTEM_SYSTEMS: readonly EcosystemSystem[] = [
     stack: 'Python',
   },
   {
-    // repository is private; the Chimera dev log is on-site
+    // repository is private; what it does is told on /platform. Not /chimera:
+    // the episodes there are of Banterhearts' commits.
     id: 'chimera-multi-agent',
     name: 'Chimera Multi-Agent',
     blurb: 'Muse Protocol — 6-agent content pipeline + observability control plane',
-    href: '/chimera',
-    ctaLabel: 'Read the Chimera dev log',
+    href: '/platform#system-chimera-multi-agent',
+    ctaLabel: 'Read about Chimera Multi-Agent',
     stack: 'Python',
   },
   {
@@ -110,20 +110,21 @@ export const ECOSYSTEM_SYSTEMS: readonly EcosystemSystem[] = [
     stack: 'C# · Unity',
   },
   {
+    id: 'project-wyvern',
+    name: 'Project Wyvern',
+    // ROS 2 is planned there, not built
+    blurb: 'Embodied autonomy — governed PX4 mission plane (sim-only MVP)',
+    href: GITHUB_URLS.PROJECT_WYVERN,
+    ctaLabel: 'Open Project Wyvern on GitHub',
+    stack: 'Python · MAVSDK',
+  },
+  {
     id: 'this-site',
     name: 'This Site',
     blurb: `This site — research archive, ${REPORTS.DISPLAY} technical reports`,
     href: GITHUB_URLS.BANTERBLOGS,
     ctaLabel: "Open this site's source",
     stack: 'TypeScript · Next.js',
-  },
-  {
-    id: 'project-wyvern',
-    name: 'Project Wyvern',
-    blurb: 'Embodied autonomy — governed PX4/ROS 2 mission plane (sim-only MVP)',
-    href: GITHUB_URLS.PROJECT_WYVERN,
-    ctaLabel: 'Open Project Wyvern on GitHub',
-    stack: 'Python · ROS 2',
   },
 ];
 

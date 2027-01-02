@@ -51,14 +51,14 @@
   --status-red: 0 85% 74%;
 
   /* The page-title role (text-heading-48) steps with the viewport; so do
-     the display roles (text-display-72 on /show, text-display-32 in the
-     landing's hero panel). */
+     text-display-72 (/show, the landing's acts). The landing's headline
+     (text-display-96) is fluid, and gives way to a short window. */
   --type-heading-48: 2rem;
   --leading-heading-48: 1.06;
   --type-display-72: 3rem;
-  --type-display-32: 1.375rem;
+  --type-display-96: clamp(2.25rem, 11.6vw, 3rem);
 
-  /* The disk's light, carried inside: the white-hot inner edge, and the warm
+  /* The light of the landing's core, carried inside: its white heat, and the warm
      grey a lit stroke takes in place of the neutral one. */
   --ember-hot: 30 100% 68%;
   --lit: 30 28% 84%;
@@ -76,7 +76,7 @@
     --type-heading-48: 3.75rem;
     --leading-heading-48: 1;
     --type-display-72: 4.5rem;
-    --type-display-32: 2rem;
+    --type-display-96: min(clamp(3.75rem, 8.2vw, 6rem), 16svh);
   }
 }
 
@@ -150,9 +150,9 @@ html {
      horizon sits behind the bar with no seam where <main> begins */
   inset: calc(-1 * var(--site-header-height)) 0 0;
   pointer-events: none;
-  /* The landing's disk is the light every interior page is lit by: three
+  /* The landing's core is the light every interior page is lit by: three
      tiled speck layers (prime-ish offsets break the lattice), one 160px tile
-     of warm film grain, and the accretion horizon behind the header as a hot
+     of warm film grain, and its glow on the horizon behind the header as a hot
      inner band over a wide ember falloff. Both glows are sized in rem so a
      long page does not stretch them. Each layer carries its own alpha. */
   background-image:
@@ -222,6 +222,16 @@ html {
   white-space: nowrap;
 }
 
+/* A phone at twice its text size (rem here is the browser's own setting) has
+   no room for the name beside the menu button: the mark stands alone, and the
+   name is still read out. */
+@media (max-width: 16rem) {
+  .brand-wordmark {
+    width: 0;
+    overflow: hidden;
+  }
+}
+
 /* In the components layer so utilities on shell children (.fixed, .z-50)
    win; unlayered, this rule un-fixed every fixed widget in <main>. */
 @layer components {
@@ -248,122 +258,17 @@ html {
   @apply inline-flex items-center gap-2 rounded-full border border-border/60 bg-background/60 px-3 py-1 text-label-12-mono text-muted-foreground;
 }
 
-/* Galactic landing: tracking-ticker system change (ended at once by the
-   reduced-motion rule in the motion primitives block below) */
-@keyframes galactic-ticker-in {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.galactic-system-rail {
-  padding-bottom: env(safe-area-inset-bottom);
-  position: absolute; /* re-stated for the scrim's containing block */
-}
-
-/* Legibility scrim. On narrow viewports the rail is repositioned over the
-   accretion disk's brightest band, where the 10px description measured
-   ~1.4:1 against the orange — unreadable. A soft bottom-anchored gradient
-   (no box edge, per the scene's no-bounding-box art direction) restores
-   contrast without introducing a visible panel. Bleeds past the rail so the
-   fade never terminates mid-text, and fades out 1.5rem below it: painted in
-   the rail's layer, a scrim reaching the bottom chrome row (the "Select a
-   system" pill, the physics caption, the pause control) dimmed that text to
-   2.0-2.4:1. */
-.galactic-system-rail::before {
-  content: "";
-  position: absolute;
-  /* Bleeds well past the rail on both sides so the gradient never terminates
-     in a visible vertical edge; the hero stage's overflow-hidden clips it,
-     so this cannot introduce horizontal scroll. */
-  inset: -1.5rem -8rem -1.5rem -8rem;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    transparent 0,
-    rgb(2 4 8 / 0.94) 1.5rem,
-    rgb(2 4 8 / 0.88) 45%,
-    rgb(2 4 8 / 0.62) 74%,
-    transparent 100%
-  );
-}
-
-/* A tall desktop window keeps the rail in the dark left column where it
-   already measured ~8.8:1 — soften the scrim so the scene reads through it.
-   Shorter windows put the disk behind the rail (the current numeral 4.47:1
-   at 1440x789, 3.54:1 at 1280x640), so they keep the full scrim. */
-@media (min-width: 1280px) and (min-height: 801px) {
-  .galactic-system-rail::before {
-    background: linear-gradient(
-      to top,
-      transparent 0,
-      rgb(2 4 8 / 0.72) 1.5rem,
-      rgb(2 4 8 / 0.5) 58%,
-      transparent 100%
-    );
-  }
-}
-
-/* The hero copy's near-opaque scrim (GalacticHero). The poster is laid out
-   by height, so on a short window the lensed disk sits behind the copy, and
-   where the poster shows a star or a system body can at any size. Only the
-   live scene on a tall window lifts it, to the light scrim beneath. */
-@media (min-height: 801px) {
-  .group\/hero:has([data-scene-stage="live"]) .hero-scrim-strong {
-    opacity: 0;
-  }
-}
-
-/* The landing's scroll track (GalacticHero, scrollPath.ts): one screen as
-   served and under the poster; the live scene arms it from the top of the
-   page, where the added length lands below the fold. */
-.group\/hero:has([data-scroll-track="on"]) {
-  height: calc(var(--landing-track-length) * 100svh);
-}
-
-.galactic-rail-link::after {
-  content: "";
-  position: absolute;
-  inset: -1px 0 auto;
-  height: 1px;
-  transform: scaleX(0);
-  transform-origin: left;
-  background: currentColor;
-  transition: transform 240ms ease;
-}
-
-.galactic-rail-link:hover::after,
-.galactic-rail-link[aria-current="step"]::after {
-  transform: scaleX(1);
-}
-
-/* Scene arrival (GalacticBackdrop.tsx), after Vercel's home: the canvas
-   layer stays all but invisible over the poster until the scene is drawing
-   steadily, then fades in over it on strong-out, and the poster leaves once
-   the fade ends.
-   The fade runs only while motion is armed; otherwise the canvas swaps in at
-   once. */
+/* The film's arrival over the landing's stills (components/landing/
+   landingStylesheet.ts), after Vercel's home: all but invisible until it is
+   drawing steadily, then a fade over them. */
 :root {
   --duration-scene-crossfade: 1200ms;
   /* not 0: starting from opacity 0, the fade froze into one 1.2-1.5 s frame
      in 6 of 6 runs (measured); from 1% there were no long frames in 13 runs.
      Likely Chrome skips compositing an opacity-0 WebGL layer and its first
-     composite stalls (inferred, not confirmed). 1% of the scene over the
-     poster cannot be seen. */
+     composite stalls (inferred, not confirmed). 1% of the film over a still
+     cannot be seen. */
   --scene-loading-opacity: 0.01;
-}
-
-[data-scene-stage="loading"] {
-  opacity: var(--scene-loading-opacity);
-}
-
-html[data-motion="on"] [data-scene-stage="loading"] {
-  will-change: opacity;
-}
-
-html[data-motion="on"] [data-scene-stage="fading"] {
-  transition: opacity var(--duration-scene-crossfade) var(--ease-strong-out);
-  will-change: opacity;
 }
 
 /* Site focus ring. Anchored at :root instead of the .keyboard-navigation
@@ -489,24 +394,6 @@ html[data-motion="on"] [data-scene-stage="fading"] {
   from {
     opacity: 0;
   }
-}
-
-/* The landing's header is transparent over the scene. Its closing section
-   (components/galactic/LandingClose.tsx) opens with this bar, a near-opaque
-   surface at the landing header's height: it sticks under the header for as
-   long as the section is on screen. No blur: glass is for the header alone. */
-:root {
-  --landing-header-height: 72px;
-}
-
-.landing-close-bar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: var(--landing-header-height);
-  background: hsl(var(--background) / 0.94);
-  box-shadow: inset 0 -1px 0 hsl(var(--border) / 0.6);
-  pointer-events: none;
 }
 
 @supports (animation-timeline: scroll()) {
@@ -827,7 +714,7 @@ a.list-row:hover .row-arrow {
 
 /* the accent shape is a banked ember at rest and full ember for the newest
    phase and on a figure; the pointer and keyboard focus heat it to the
-   disk's inner edge */
+   core's white */
 .rv .h,
 .rv .d.h {
   stroke: hsl(var(--primary) / 0.62);
@@ -1303,8 +1190,10 @@ html[data-motion="on"] [data-nav-recede] {
 /* The landing into the interior, the site's one loud handoff: the scene
    pushes in to --vt-push-scale as it dissolves over the morph token, and the
    page rises --vt-rise-landing out of the hero entrance's blur once the scene
-   has mostly gone. RouteTransition marks the page a navigation left. */
+   has mostly gone. RouteTransition marks the page a navigation left, and says
+   where on it the middle of the view was: the snapshot is the whole page. */
 html[data-route-from="landing"]::view-transition-old(.route) {
+  transform-origin: 50% var(--vt-from-middle, 50%);
   animation: var(--vt-duration-push) var(--vt-ease-out) both vt-push-out;
 }
 

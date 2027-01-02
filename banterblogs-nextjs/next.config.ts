@@ -27,7 +27,7 @@ const STUB_ROUTE_REDIRECTS = [
   { source: '/technology', destination: '/platform', permanent: true },
 ];
 
-// The scrollable overview that predates the galactic landing; the projects'
+// The scrollable overview that predates the landing's films; the projects'
 // first home under /work, which Gatebound's README links; the browser agent
 // page's first name, which Parallax's README links.
 const RETIRED_ROUTE_REDIRECTS = [
@@ -65,11 +65,11 @@ const CATALOG_ROUTES = [
   '/papers',
 ];
 
-// The landing poster and loop files carry a content hash in their names
-// (scripts/render-scene-poster.mjs, render-scene-video.mjs), so a new render
-// is a new URL and neither ever needs revalidating on a repeat visit.
+// The landing's stills and clips carry a content hash in their names
+// (components/landing/media.manifest.json), so a new render is a new URL and
+// none ever needs revalidating on a repeat visit.
 const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
-const LANDING_ART_DIRS = ['poster', 'video'];
+const LANDING_ART_DIR = '/landing/film';
 
 // Unimported CSS, in bytes, worth one extra stylesheet request (Turbopack's
 // default is 20000, which kept a 15 KB demo stylesheet merged into the
@@ -144,10 +144,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/(.*)', headers: SECURITY_HEADERS },
-      ...LANDING_ART_DIRS.map((dir) => ({
-        source: `/landing/${dir}/:file`,
-        headers: [{ key: 'Cache-Control', value: IMMUTABLE_CACHE }],
-      })),
+      { source: `${LANDING_ART_DIR}/:file`, headers: [{ key: 'Cache-Control', value: IMMUTABLE_CACHE }] },
     ];
   },
 };

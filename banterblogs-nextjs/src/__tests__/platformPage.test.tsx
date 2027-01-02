@@ -2,12 +2,11 @@ import type { ReactElement, ReactNode } from 'react';
 import { render } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import PlatformPage from '@/app/platform/page';
-import { STAR_SYSTEMS } from '@/components/galactic/systems';
 import { ENTRANCE_GROUP_CLASS, ENTRANCE_ITEM_ATTRIBUTE } from '@/components/motion/entrance';
 import { systemAnchor } from '@/components/platform/EcosystemMap';
 import { MAP_LAYOUTS } from '@/components/platform/mapLayout';
 import { MEASUREMENTS, REPORTS } from '@/lib/constants';
-import { CORE_ID, ECOSYSTEM_NODES, nodeById, type NodeId } from '@/lib/ecosystem';
+import { CORE_ID, ECOSYSTEM_NODES, ECOSYSTEM_SYSTEMS, nodeById, type NodeId } from '@/lib/ecosystem';
 import { CHIMERAFORGE_TOOL, QUANTFIT_TOOL } from '@/lib/tools';
 
 // /platform as an architecture page (R5 design re-judge P1-B: it was the
@@ -55,7 +54,7 @@ const OWNER_PROSE = [
   'Also the observability control plane (OTel tracing, Datadog metrics, DLQ).',
   'Python · ClickHouse · OTel',
   `LLM deployment optimizer on PyPI (v${CHIMERAFORGE_TOOL.version}).`,
-  'Model-agnostic 5-gate capacity planner (VRAM, Quality, Safety, Latency, Cost) — any registry / Ollama / HuggingFace model across 50 GPU profiles, plus an MCP server that serves the same numbers to AI assistants.',
+  'Model-agnostic 5-gate capacity planner (VRAM, Quality, Safety, Latency, Budget) — any registry / Ollama / HuggingFace model across 50 GPU profiles, plus an MCP server that serves the same numbers to AI assistants.',
   'Android companion for JARVIS — Unity/C# with voice, chat, session handoff, tool approval, mesh networking, and offline-first support.',
   'C# / Unity · WebSocket streaming',
   'Messaging channel adapters — Slack, Discord, Telegram, WhatsApp, and email bridges to JARVIS with session tracking and device key auth.',
@@ -69,7 +68,7 @@ const OWNER_PROSE = [
   'Embodied autonomy.',
   'Governed mission-execution plane between Chimera control and PX4/ArduPilot — 5-tier authority hierarchy, cryptographic mission replay, OpenAPI 3.1 mission contract.',
   'Phase 0 specs complete; SIM-ONLY MVP in progress.',
-  'Python, Rust · ROS 2 · PX4 + Gazebo',
+  'Python · MAVSDK · PX4 + Gazebo',
   'Independent CLIs shipped outside the Chimera ecosystem — their own repositories, not counted among the nine.',
   `GPU-aware quantization CLI with a built-in safety-drift check (v${QUANTFIT_TOOL.version}).`,
   'Quantizes across the SOTA matrix (AWQ / GPTQ / SmoothQuant / FP8 / RTN + GGUF), refuses honestly when a model will not fit, and measures whether quantization broke refusals — a two-axis vector (refusal-robustness + over-refusal) against an unquantized baseline, with bounded Wilson-CI verdicts and an auditable drift report.',
@@ -112,15 +111,17 @@ const ROWS = [...SUPPORTING, 'Project Wyvern', 'quantfit'];
 const REPOSITORIES = [...CORE, ...ROWS];
 // the page's own links at adc8433, each kept
 const PAGE_LINKS = ['/tools/chimeraforge', '/tools/quantfit', '/show', '/show/streaming-ladder', '/show/zk-alignment-proof', '/show/bft-consensus', '/reports', '/episodes', '/about'];
-// where a repository leads: the landing's destination for it, except the two CLIs, which keep their tool pages
-const TOOL_PAGES: Record<string, { href: string; label: string }> = {
+// where a repository leads: the landing's destination for it, except the two CLIs, which keep their tool pages, and
+// Chimera Multi-Agent, which the landing sends here: its row leads on to what its pipeline wrote
+const OWN_LINKS: Record<string, { href: string; label: string }> = {
   Chimeraforge: { href: '/tools/chimeraforge', label: 'pip install chimeraforge' },
+  'Chimera Multi-Agent': { href: '/episodes', label: 'Browse the episode archive' },
   quantfit: { href: '/tools/quantfit', label: 'pip install quantfit' },
 };
 const destinationOf = (name: string) =>
-  TOOL_PAGES[name] ??
+  OWN_LINKS[name] ??
   (() => {
-    const system = STAR_SYSTEMS.find((s) => s.name === name)!;
+    const system = ECOSYSTEM_SYSTEMS.find((s) => s.name === name)!;
     return { href: system.href, label: system.ctaLabel };
   })();
 // rendering the real archive takes seconds; the page only counts it
@@ -213,6 +214,18 @@ describe('system map', () => {
       expect(engine.querySelector(':scope > [data-reveal] > article'), id).not.toBeNull();
     }
     expect(page.querySelector(`[id="${systemAnchor('echo')}"]`)!.tagName).toBe('A');
+  });
+
+  it('is where the landing sends a reader for a repository with no page of its own, and leads on from there', () => {
+    const sentHere = ECOSYSTEM_SYSTEMS.filter(({ href }) => href.startsWith('/platform'));
+    // /chimera is not its page: the episodes there are of Banterhearts' commits
+    expect(sentHere.map(({ id }) => id)).toEqual(['chimera-multi-agent']);
+    for (const { id, name, href } of sentHere) {
+      expect(href).toBe(`/platform#${systemAnchor(id)}`);
+      expect(articleFor(name)!.id).toBe(systemAnchor(id));
+    }
+    const selves = [...page.querySelectorAll('a[href]')].filter((link) => link.getAttribute('href')!.startsWith('/platform'));
+    expect(selves.map((link) => link.getAttribute('href'))).toEqual([]);
   });
 
   it('gives no id to what is not on the map', () => {

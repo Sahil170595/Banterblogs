@@ -10,12 +10,12 @@ import tailwindConfig from '../../../tailwind.config';
 // and the off-scale patterns they replace are counted over src/ so a count can
 // only go down: arbitrary sizes, tracking and shadows, the 16-24px radii, raw
 // palette hues, transition-all, in-flow backdrop blur and the retired panel
-// classes. The /show scenes and the galactic landing draw with their own
-// values and are exempt, as the motion ratchet exempts them.
+// classes. The /show scenes draw with their own values and are exempt, as the
+// motion ratchet exempts them.
 
 const SRC = path.join(process.cwd(), 'src');
 const GLOBALS_CSS = path.join(SRC, 'app', 'globals.css');
-const EXEMPT_DIRS = [path.join(SRC, 'components', 'scenes'), path.join(SRC, 'components', 'galactic')];
+const EXEMPT_DIRS = [path.join(SRC, 'components', 'scenes')];
 // the floating layers that may blur what is behind them
 const BACKDROP_ALLOWED_FILES = new Set([
   path.join('components', 'Header.tsx'),
@@ -171,29 +171,28 @@ describe('type roles', () => {
     expect([at(null), at('768px')]).toEqual([48, 72]);
   });
 
-  // Phase R7: the landing heading sat in its own face at 30/600; it now takes
-  // the title weight, tracking and leading at the size its hero panel holds
-  // with both lines unbroken (22px leaves 16px spare on a 320px phone)
-  it('names the landing title (display-32) at the page-title weight, tracking and leading: 22px on phones, 32px from md', () => {
-    const [size, options] = fontSize['display-32'];
-    expect(size).toBe('var(--type-display-32)');
-    expect(options).toEqual(fontSize['heading-48'][1]);
-    const at = (query: string | null) => {
-      const scope = query ? new RegExp(`@media \\(min-width: ${query}\\) \\{\\s*:root \\{([^}]*)\\}`).exec(css)?.[1] : /:root \{([^}]*--type-display-32[^}]*)\}/.exec(css)?.[1];
-      return rem(/--type-display-32:\s*([\d.]+rem)/.exec(scope ?? '')?.[1] ?? 'NaN');
-    };
-    expect([at(null), at('768px')]).toEqual([22, 32]);
+  // The landing's headline stands alone on black, so it is the largest title
+  // on the site: the same face and weight as the others, fluid, because its
+  // second line must hold: "One constitutional" on a 320px phone, the whole
+  // line from 768px. Never more than a sixth of a short window, so both lines
+  // clear the header.
+  it('names the landing headline (display-96) at the page-title weight: 36-48px on phones, up to 96px from md, less on a short window', () => {
+    const [size, options] = fontSize['display-96'];
+    expect(size).toBe('var(--type-display-96)');
+    expect(options).toEqual({ lineHeight: '0.98', letterSpacing: '-0.03em', fontWeight: '420' });
+    const values = [...css.matchAll(/--type-display-96:\s*([^;]+);/g)].map(([, value]) => value);
+    expect(values).toEqual(['clamp(2.25rem, 11.6vw, 3rem)', 'min(clamp(3.75rem, 8.2vw, 6rem), 16svh)']);
   });
 
   it('holds every page title to the one title role: no page sets its h1 in another size or weight', () => {
     // the profile pages stepped their title down to 32px, /show set 72px bold, reading pages 44px,
     // the landing 30px semibold in a face of its own
-    const pages = ['app/show/page.tsx', 'components/ui/ProfileLayout.tsx', 'components/ui/PageHeader.tsx', 'components/galactic/GalacticHero.tsx'];
+    const pages = ['app/show/page.tsx', 'components/ui/ProfileLayout.tsx', 'components/ui/PageHeader.tsx', 'components/landing/ActWords.tsx'];
     for (const page of pages) {
       const source = fs.readFileSync(path.join(SRC, page), 'utf8');
       const h1 = /<h1 className="([^"]*)"/.exec(source)?.[1] ?? '';
       expect(h1.split(/\s+/).filter((c) => /^(?:[\w-]+:)?(?:text-(?:\d?xl|\[)|font-(?:bold|semibold|medium|display)|tracking-|leading-|display$)/.test(c)), page).toEqual([]);
-      expect(h1, page).toMatch(/\btext-(?:heading-48|display-72|display-32)\b/);
+      expect(h1, page).toMatch(/\btext-(?:heading-48|display-72|display-96)\b/);
       expect(h1, page).not.toMatch(/:text-heading-(?!48)/);
     }
   });
