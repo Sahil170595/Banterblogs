@@ -63,7 +63,7 @@ interface Repository {
 }
 
 // Private repositories lead to their on-site pages and public ones to GitHub,
-// exactly as the landing's star systems do (both read lib/ecosystem.ts).
+// exactly as the landing's acts do (both read lib/ecosystem.ts).
 function destination(repository: Repository): { href: string; label: string } {
   if (repository.link) return repository.link;
   const system = ECOSYSTEM_SYSTEMS.find((s) => s.id === repository.system);
@@ -138,12 +138,14 @@ const SUPPORTING_SYSTEMS: Repository[] = [
     meta: 'Python · ClickHouse · OTel',
     description:
       'Muse Protocol — 6-agent content pipeline with ClickHouse analytics. Also the observability control plane (OTel tracing, Datadog metrics, DLQ).',
+    // the landing leads here; what the pipeline wrote is the next step
+    link: { href: '/episodes', label: 'Browse the episode archive' },
   },
   {
     name: 'Chimeraforge',
     system: 'chimeraforge',
     visual: ['fan', 0],
-    description: `LLM deployment optimizer on PyPI (v${CHIMERAFORGE_TOOL.version}). Model-agnostic 5-gate capacity planner (VRAM, Quality, Safety, Latency, Cost) — any registry / Ollama / HuggingFace model across ${CHIMERAFORGE_GPU_PROFILES} GPU profiles, plus an MCP server that serves the same numbers to AI assistants.`,
+    description: `LLM deployment optimizer on PyPI (v${CHIMERAFORGE_TOOL.version}). Model-agnostic 5-gate capacity planner (VRAM, Quality, Safety, Latency, Budget) — any registry / Ollama / HuggingFace model across ${CHIMERAFORGE_GPU_PROFILES} GPU profiles, plus an MCP server that serves the same numbers to AI assistants.`,
     link: { href: '/tools/chimeraforge', label: 'pip install chimeraforge' },
   },
   {
@@ -185,7 +187,7 @@ const IN_DEVELOPMENT: Repository[] = [
     name: 'Project Wyvern',
     system: 'project-wyvern',
     visual: ['fan', 1],
-    meta: 'Python, Rust · ROS 2 · PX4 + Gazebo',
+    meta: 'Python · MAVSDK · PX4 + Gazebo',
     description:
       'Embodied autonomy. Governed mission-execution plane between Chimera control and PX4/ArduPilot — 5-tier authority hierarchy, cryptographic mission replay, OpenAPI 3.1 mission contract. Phase 0 specs complete; SIM-ONLY MVP in progress.',
   },

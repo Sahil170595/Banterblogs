@@ -3,14 +3,16 @@
 /// <reference types="react/canary" />
 // ViewTransition ships in the React canary the App Router bundles; this loads
 // its types (tsconfig has no "types" array to list react/canary in).
-import { ViewTransition, useLayoutEffect, useRef, type ReactNode, type ViewTransitionClassPerType } from 'react';
+import { Component, ViewTransition, useLayoutEffect, useRef, type ReactNode, type ViewTransitionClassPerType } from 'react';
 import { usePathname } from 'next/navigation';
 import {
   ARRIVING_PAGE_CLASS,
+  LANDING_ROUTE,
   NAV_BACK,
   NAV_FORWARD,
   ROUTE_CLASS,
   ROUTE_FROM_ATTRIBUTE,
+  ROUTE_FROM_MIDDLE,
   ROUTE_TO_ATTRIBUTE,
   pageKey,
   routeKind,
@@ -28,6 +30,31 @@ const ARRIVING: ViewTransitionClassPerType = {
   [NAV_BACK]: `${NAV_BACK} ${ARRIVING_PAGE_CLASS}`,
   default: `${ROUTE_CLASS} ${ARRIVING_PAGE_CLASS}`,
 };
+
+interface LeavingViewProps {
+  pathname: string;
+  children: ReactNode;
+}
+
+/**
+ * Notes where the reader was on the landing as they leave it. Its snapshot is the whole page, many screens tall, and
+ * scaled about its own middle it would slide by half a screen. A class, for the one moment before React changes the
+ * document: every effect comes after the router has scrolled the new page.
+ */
+class LeavingView extends Component<LeavingViewProps> {
+  getSnapshotBeforeUpdate({ pathname }: LeavingViewProps): number | null {
+    const isLeaving = pathname !== this.props.pathname && routeKind(pathname) === LANDING_ROUTE;
+    return isLeaving ? window.scrollY + window.innerHeight / 2 : null;
+  }
+
+  componentDidUpdate(_props: LeavingViewProps, _state: unknown, middle: number | null) {
+    if (middle !== null) document.documentElement.style.setProperty(ROUTE_FROM_MIDDLE, `${middle}px`);
+  }
+
+  render() {
+    return this.props.children;
+  }
+}
 
 /**
  * Moves every page-to-page navigation. The page (the root layout's main and
@@ -54,8 +81,10 @@ export function RouteTransition({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <ViewTransition key={pageKey(pathname)} enter={ARRIVING} exit={LEAVING} default="none">
-      {children}
-    </ViewTransition>
+    <LeavingView pathname={pathname}>
+      <ViewTransition key={pageKey(pathname)} enter={ARRIVING} exit={LEAVING} default="none">
+        {children}
+      </ViewTransition>
+    </LeavingView>
   );
 }

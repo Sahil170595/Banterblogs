@@ -1,21 +1,32 @@
 import type { Metadata } from 'next';
-import { GalacticHero } from '@/components/galactic/GalacticHero';
-import { LandingClose } from '@/components/galactic/LandingClose';
-import { landingJsonLd } from '@/components/galactic/landingJsonLd';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { MEASUREMENTS, REPORTS } from '@/lib/constants';
+import { LandingFilm } from '@/components/landing/LandingFilm';
+import { LANDING_DESCRIPTION, LANDING_TITLE, landingJsonLd } from '@/components/landing/landingJsonLd';
 import { jsonLdMarkup } from '@/lib/jsonLd';
 
-// Landing: the galactic center. The black hole is Chimera; the nine orbiting
-// systems are the repos. Where the live scene runs, the hero is a scroll
-// track: scrolling carries the camera around the hole through the nine
-// systems (scrollPath.ts). The page ends in a short close into the site.
+// Landing: one shot in twelve acts, past the nine repositories to the core
+// they were built around. The page is twelve server-rendered sections on
+// stills; where the device can carry it the film plays over them.
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
-  description:
-    `Nine repositories orbiting one constitutional AI core — an interactive galactic map of the Chimera ecosystem. ` +
-    `${REPORTS.DISPLAY} technical reports, ${MEASUREMENTS.DISPLAY} measurements.`,
+  // whole: the layout's template would add the site's name again. The card comes with its size and alt text from its file.
+  title: { absolute: LANDING_TITLE },
+  description: LANDING_DESCRIPTION,
+  openGraph: {
+    title: LANDING_TITLE,
+    description: LANDING_DESCRIPTION,
+    url: 'https://chimeraforge.vercel.app',
+    siteName: 'Chimeraforge',
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: LANDING_TITLE,
+    description: LANDING_DESCRIPTION,
+    creator: '@sahilkadadekar',
+  },
 };
 
 export default function LandingPage() {
@@ -25,8 +36,7 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdMarkup(landingJsonLd()) }}
       />
-      <GalacticHero />
-      <LandingClose />
+      <LandingFilm />
     </ErrorBoundary>
   );
 }

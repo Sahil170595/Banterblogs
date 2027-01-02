@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ViewTransitionProps } from 'react';
+import { useLayoutEffect, type ViewTransitionProps } from 'react';
 import { RouteTransition } from '../RouteTransition';
 import {
   ARRIVING_PAGE_CLASS,
@@ -12,6 +12,7 @@ import {
   NAV_FORWARD,
   ROUTE_CLASS,
   ROUTE_FROM_ATTRIBUTE,
+  ROUTE_FROM_MIDDLE,
   ROUTE_TO_ATTRIBUTE,
   pageKey,
   routeKind,
@@ -137,6 +138,38 @@ describe('route transition boundary', () => {
     pathname.current = '/';
     act(() => view.rerender(page()));
     expect(marks()).toEqual([INTERIOR_ROUTE, LANDING_ROUTE]);
+  });
+
+  it('zooms the landing about the middle of the view it was left in, though the new page has scrolled by then', () => {
+    const scrollTo = (top: number) => void vi.stubGlobal('scrollY', top);
+    /** the router's own scroll to the top of a new page: inside the boundary, so its effects come first */
+    function ScrollsToTop() {
+      useLayoutEffect(() => scrollTo(0));
+      return null;
+    }
+    const at = (path: string) => {
+      pathname.current = path;
+      return (
+        <RouteTransition>
+          <ScrollsToTop key={path} />
+        </RouteTransition>
+      );
+    };
+    vi.stubGlobal('innerHeight', 900);
+    const view = render(at('/'));
+    scrollTo(12240);
+    act(() => view.rerender(at('/reports')));
+    expect(root().style.getPropertyValue(ROUTE_FROM_MIDDLE)).toBe('12690px');
+
+    // between other pages nothing zooms
+    scrollTo(300);
+    act(() => view.rerender(at('/tools')));
+    expect(root().style.getPropertyValue(ROUTE_FROM_MIDDLE)).toBe('12690px');
+    vi.unstubAllGlobals();
+
+    const css = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'globals.css'), 'utf8');
+    const leaving = /html\[data-route-from="landing"\]::view-transition-old\(\.route\) \{([^}]*)\}/.exec(css)?.[1];
+    expect(leaving).toContain(`transform-origin: 50% var(${ROUTE_FROM_MIDDLE}, 50%);`);
   });
 
   it('tells the landing from every interior page', () => {

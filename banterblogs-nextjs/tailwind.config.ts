@@ -13,7 +13,7 @@ const labelRoles = plugin(({ addUtilities }) => {
     ".text-label-12-mono": { fontFamily: MONO_STACK.join(", "), textTransform: "uppercase" },
     ".text-heading-48": TITLE_ROLE,
     ".text-display-72": TITLE_ROLE,
-    ".text-display-32": TITLE_ROLE,
+    ".text-display-96": TITLE_ROLE,
   });
 });
 
@@ -77,15 +77,15 @@ const config: Config = {
       // not yet on the roles keep rendering. heading-48 is the page title on
       // every interior page and steps 28 -> 36 -> 48px through
       // --type-heading-48 (globals.css); the two display roles take its
-      // weight at the size their surface sets: display-72 on /show, and
-      // display-32 in the landing's hero panel, which holds both lines of
-      // its heading unbroken at 22px on phones and 32px from md. Titles sit
+      // weight at the size their surface sets: display-72 on /show and the
+      // landing's acts, and display-96 for the landing's headline, which is
+      // fluid and shrinks with a short window. Titles sit
       // at 540 and headings at 560 on the variable Manrope axis; copy-17 is
       // the page lede; label-13 sets tabular figures and label-12-mono is
       // the one mono eyebrow (labelRoles below).
       fontSize: {
+        "display-96": ["var(--type-display-96)", { lineHeight: "0.98", letterSpacing: "-0.03em", fontWeight: "420" }],
         "display-72": ["var(--type-display-72)", { lineHeight: "0.95", letterSpacing: "-0.03em", fontWeight: "420" }],
-        "display-32": ["var(--type-display-32)", { lineHeight: "var(--leading-heading-48)", letterSpacing: "-0.02em", fontWeight: "420" }],
         "heading-48": ["var(--type-heading-48)", { lineHeight: "var(--leading-heading-48)", letterSpacing: "-0.02em", fontWeight: "420" }],
         "heading-32": ["2rem", { lineHeight: "1.2", letterSpacing: "-0.02em", fontWeight: "560" }],
         "heading-24": ["1.5rem", { lineHeight: "1.3333", letterSpacing: "-0.02em", fontWeight: "560" }],

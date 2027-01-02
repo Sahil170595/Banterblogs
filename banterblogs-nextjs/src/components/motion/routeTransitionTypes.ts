@@ -12,6 +12,8 @@ export const ARRIVING_PAGE_CLASS = 'nav-arrive';
 /** what kind of page a navigation left and reached, for the route transitions in globals.css */
 export const ROUTE_FROM_ATTRIBUTE = 'data-route-from';
 export const ROUTE_TO_ATTRIBUTE = 'data-route-to';
+/** how far down the landing the middle of the view was as it was left: its zoom in globals.css is about that */
+export const ROUTE_FROM_MIDDLE = '--vt-from-middle';
 export const LANDING_ROUTE = 'landing';
 export const INTERIOR_ROUTE = 'interior';
 const LANDING_PATH = '/';

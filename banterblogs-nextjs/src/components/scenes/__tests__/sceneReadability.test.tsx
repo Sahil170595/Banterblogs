@@ -15,7 +15,7 @@ import ladderData from '@/data/scenes/streaming-ladder.json';
 import provenanceData from '@/data/scenes/provenance-chain.json';
 import zkData from '@/data/scenes/zk-alignment-proof.json';
 
-// the site's smallest read text (galactic/__tests__/heroType.test.tsx)
+// the site's smallest read text (landing/__tests__/landingType.test.tsx)
 const FLOOR_PX = 12;
 const REM_PX = 16;
 const SCENES = path.join(process.cwd(), 'src', 'components', 'scenes');

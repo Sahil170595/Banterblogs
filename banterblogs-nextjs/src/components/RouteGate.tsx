@@ -4,9 +4,9 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 // Hides server-rendered children on specific routes. Used to drop the Footer
-// on the full-page galactic landing ('/') so header + scene = exactly one
-// viewport with no scroll. usePathname resolves during prerender, so the
-// landing's static HTML never contains the footer (no flash).
+// on the landing ('/'), which ends on its film's last frame with its own ways
+// into the site. usePathname resolves during prerender, so the landing's
+// static HTML never contains the footer (no flash).
 
 interface RouteGateProps {
   hideOn: string[];

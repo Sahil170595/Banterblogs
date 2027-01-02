@@ -6,33 +6,32 @@ import tailwindConfig from '../../../tailwind.config';
 // Motion ratchet, v2. Every duration and curve is a named token from the
 // researched motion brief (fast through reveal on standard, strong-out,
 // strong-in-out, move, drawer and three springs); distances, scales, blurs and
-// staggers step through CSS custom properties. The /show scenes and
-// the galactic landing animate as content, so the transition-all and duration
-// rules exempt them. Scroll reveals exist only through the motion primitives
+// staggers step through CSS custom properties. The /show scenes
+// animate as content, so the transition-all and duration rules exempt them. Scroll reveals exist only through the motion primitives
 // in components/motion/, <Reveal> or RevealScope (which arms the targets a
 // server renderer marked with the primitive's REVEAL_TARGET), and both keep
 // content visible without JavaScript and under reduced motion: whileInView is
 // banned everywhere, reveal state and the target marker are written only
 // inside the primitives, and an IntersectionObserver or a view() timeline
 // outside them fails unless it is a listed use that reveals nothing (a
-// scroll-spy). framer-motion stays confined to the scenes and the landing, so
+// scroll-spy). framer-motion stays confined to the scenes, so
 // pages that do not animate load none of it.
 
 const SRC = path.join(process.cwd(), 'src');
 const GLOBALS_CSS = path.join(SRC, 'app', 'globals.css');
 // the reading routes' stylesheet (report page, contents marker, reading bar)
 const READING_CSS = path.join(SRC, 'app', 'reading.css');
-const CONTENT_MOTION_DIRS = [path.join(SRC, 'components', 'scenes'), path.join(SRC, 'components', 'galactic')];
+const CONTENT_MOTION_DIRS = [path.join(SRC, 'components', 'scenes')];
 const MOTION_PRIMITIVES_DIR = path.join(SRC, 'components', 'motion');
 
 // Observers outside the primitives that reveal nothing, each with its reason.
 const NON_REVEAL_OBSERVERS: Record<string, string> = {
   [path.join('components', 'reports', 'ReportTocSpy.tsx')]:
     'scroll-spy: marks the section being read and moves the contents marker to it; content never hides or moves',
-  [path.join('components', 'galactic', 'GalacticBackdrop.tsx')]:
-    'pauses the landing scene while its canvas is offscreen; nothing is revealed and nothing moves',
-  [path.join('components', 'galactic', 'SceneVideo.tsx')]:
-    'pauses the landing loop while it is offscreen; nothing is revealed and nothing moves',
+  [path.join('components', 'landing', 'ActClip.tsx')]:
+    'loads a landing clip as its act nears; nothing is revealed and nothing moves',
+  [path.join('components', 'landing', 'ClipPlayer.tsx')]:
+    'pauses a landing clip while its act is out of view; nothing is revealed and nothing moves',
   [path.join('components', 'MobileOptimization.tsx')]:
     'retires the phone prev/next pill once the in-page pager or the footer is reached; content never hides or moves',
   [path.join('components', 'projects', 'workflow-observatory', 'WorkflowDemo.tsx')]:
@@ -377,7 +376,7 @@ describe('motion ratchet', () => {
     expect(easing[1].declarations).toMatch(/transition:\s*none\s*!important/);
   });
 
-  it('keeps framer-motion inside the scenes and the landing', () => {
+  it('keeps framer-motion inside the scenes', () => {
     // MotionConfig in the root layout alone put framer code on every page
     const importers = sourceFiles(SRC, /\.tsx?$/).filter((file) => FRAMER_IMPORT.test(fs.readFileSync(file, 'utf8')));
     // the scenes import it, so an empty list means the scan went blind

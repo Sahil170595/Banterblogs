@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { CORE_SELECTION, STAR_SYSTEMS } from '@/components/galactic/systems';
+import { ACT_NAMES, CORE_LEDE, systemById } from '@/components/landing/actCopy';
+import { ACTS } from '@/components/landing/acts';
 import { CORE_ID, ECOSYSTEM_CORE, ECOSYSTEM_NODES, ECOSYSTEM_SYSTEMS, nodeById } from '../ecosystem';
 
 // The ecosystem's nodes: the Chimera core and the nine repositories. The
-// landing's star systems and the /platform map both read their names and
+// landing's acts and the /platform map both read their names and
 // roles from here, so the two cannot drift.
 
 describe('ecosystem nodes', () => {
@@ -31,31 +32,16 @@ describe('ecosystem nodes', () => {
 });
 
 describe('the landing reads the same nodes', () => {
-  it('carries these names, roles and destinations, in this order', () => {
-    expect(STAR_SYSTEMS.map(({ name, blurb, href, ctaLabel }) => ({ name, blurb, href, ctaLabel }))).toEqual(
-      ECOSYSTEM_SYSTEMS.map(({ name, blurb, href, ctaLabel }) => ({ name, blurb, href, ctaLabel })),
-    );
-    expect(CORE_SELECTION.name).toBe(ECOSYSTEM_CORE.name);
-    expect(CORE_SELECTION.blurb).toBe(ECOSYSTEM_CORE.blurb);
+  it('tells these systems, each by the node itself, and the core by its own blurb', () => {
+    const told = ACTS.flatMap(({ system }) => (system ? [systemById(system)] : []));
+    expect(told).toHaveLength(ECOSYSTEM_SYSTEMS.length);
+    for (const system of ECOSYSTEM_SYSTEMS) expect(told).toContain(system);
+    expect(ACT_NAMES.chimera).toBe(ECOSYSTEM_CORE.name);
+    expect(ECOSYSTEM_CORE.blurb.startsWith(CORE_LEDE.split(':')[0])).toBe(true);
   });
 
-  it('adds nothing to a star system but its orbit', () => {
-    const fields = ['a', 'blurb', 'ctaLabel', 'e', 'href', 'inc', 'labelTier', 'name', 'node', 'period', 'phase', 'size', 'tempK'];
-    for (const system of STAR_SYSTEMS) expect(Object.keys(system).sort(), system.name).toEqual(fields);
-  });
-
-  // the landing's appearance is fixed by these: the extraction moved no star
-  it('keeps every orbit where it was', () => {
-    expect(STAR_SYSTEMS.map(({ name, a, e, inc, node, phase, tempK, size, labelTier }) => [name, a, e, inc, node, phase, tempK, size, labelTier])).toEqual([
-      ['Banterpacks', 11.8, 0.1, 0.22, 0.4, 1.1, 6500, 0.5, 'anchor'],
-      ['Banterhearts', 14, 0.28, 0.3, 2.1, 3.9, 11000, 0.44, 'anchor'],
-      ['Chimera Multi-Agent', 16, 0.18, 0.3, 1.2, 5.0, 5200, 0.3, 'anchor'],
-      ['JARVIS Console', 18, 0.14, 0.12, 0.9, 0.8, 7500, 0.27, 'quiet'],
-      ['Chimeraforge', 20, 0.05, 0.06, 5.2, 0.2, 3800, 0.28, 'quiet'],
-      ['Echo', 21.5, 0.08, 0.42, 4.4, 4.2, 3200, 0.16, 'quiet'],
-      ['Chimeradroid', 23, 0.1, 0.16, 3.6, 2.4, 4200, 0.22, 'quiet'],
-      ['This Site', 25, 0.06, 0.2, 2.9, 2.0, 5800, 0.24, 'quiet'],
-      ['Project Wyvern', 19, 0.78, 0.36, 5.8, 5.9, 9500, 0.26, 'quiet'],
-    ]);
+  it('adds nothing to a system but where its act is in the film', () => {
+    const fields = ['caption', 'captionSide', 'from', 'id', 'rest', 'system', 'to'];
+    for (const act of ACTS.filter(({ system }) => system)) expect(Object.keys(act).sort(), act.id).toEqual(fields);
   });
 });

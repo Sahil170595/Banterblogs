@@ -6,7 +6,7 @@ import tailwindConfig from '../../tailwind.config';
 // Phase R7 (landing type): the landing's heading was the one thing set in
 // Space Grotesk, a third face fetched late by the landing alone, which
 // swapped under its LCP heading on a slow link. The heading now takes the
-// site's title face (text-display-32). The 2026-11 design pass gave that
+// site's title face. The 2026-11 design pass gave that
 // title role a face of its own again, this time declared and preloaded by
 // the root layout and reached only through the title roles, so the site
 // loads three faces: Manrope for words, JetBrains Mono for labels and
@@ -44,20 +44,20 @@ describe('site faces', () => {
     // the three title roles in tailwind.config.ts, and the report title that mirrors them
     const config = fs.readFileSync(path.join(process.cwd(), 'tailwind.config.ts'), 'utf8');
     expect(config.match(/var\(--font-display\)/g)).toHaveLength(1);
-    expect(config.match(/"\.text-(?:heading-48|display-72|display-32)": TITLE_ROLE/g)).toHaveLength(3);
+    expect(config.match(/"\.text-(?:heading-48|display-72|display-96)": TITLE_ROLE/g)).toHaveLength(3);
     const reading = read('app/reading.css').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(reading.match(/--font-display/g)).toHaveLength(1);
     expect(/\.report-title \{[^}]*--font-display/.test(reading)).toBe(true);
     expect(sourceFiles(SRC).filter((file) => /--font-display/.test(fs.readFileSync(file, 'utf8'))).map((file) => path.relative(SRC, file).split(path.sep).join('/'))).toEqual(['app/layout.tsx']);
 
-    // the class, not the display-72/display-32 type roles
+    // the class, not the display-96/display-72 type roles
     const users = sourceFiles(SRC)
       .filter((file) => /className=\{?["'`][^"'`]*\b(display|font-display)\b(?!-)/.test(fs.readFileSync(file, 'utf8')))
       .map((file) => path.relative(SRC, file).split(path.sep).join('/'));
     expect(users).toEqual([]);
     // the scan can see: the /show title and the landing heading use the roles
     expect(sourceFiles(SRC).map((file) => path.relative(SRC, file).split(path.sep).join('/'))).toEqual(
-      expect.arrayContaining(['app/show/page.tsx', 'components/galactic/GalacticHero.tsx']),
+      expect.arrayContaining(['app/show/page.tsx', 'components/landing/ActWords.tsx']),
     );
   });
 });

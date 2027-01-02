@@ -351,7 +351,7 @@ describe('list and card links prefetch on intent', () => {
     'components/ui/OnwardLinks.tsx',
     // R5: the links in view as a page loads, and the ones a reader reaches
     // at the end of a page (breadcrumbs, back links, pagers, tag cells)
-    'components/galactic/GalacticHero.tsx',
+    'components/landing/ActWords.tsx',
     'app/reports/[id]/page.tsx',
     'app/reports/compendium/page.tsx',
     'app/episodes/page.tsx',

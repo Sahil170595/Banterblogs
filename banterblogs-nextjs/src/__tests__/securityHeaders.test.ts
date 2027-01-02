@@ -49,6 +49,8 @@ describe('security headers', () => {
     // Next's inline bootstrap and the pre-paint scripts; no eval, no other origin
     expect(policy['script-src']).toEqual(["'self'", "'unsafe-inline'"]);
     expect(policy['connect-src']).toEqual(["'self'"]);
+    // the landing's film models its machines in workers
+    expect(policy['worker-src']).toEqual(["'self'", 'blob:']);
     // the grain tile and the demos' exports
     expect(policy['img-src']).toEqual(["'self'", 'data:', 'blob:']);
     expect(Object.values(policy).flat().filter((source) => /^https?:|^wss?:|\*/.test(source))).toEqual([]);
@@ -74,7 +76,7 @@ describe('security headers', () => {
     vi.resetModules();
     const { default: nextConfig } = await import('../../next.config');
     const rules = (await nextConfig.headers?.()) ?? [];
-    expect(rules.find(({ source }) => source === '/landing/poster/:file')?.headers).toContainEqual({
+    expect(rules.find(({ source }) => source === '/landing/film/:file')?.headers).toContainEqual({
       key: 'Cache-Control',
       value: 'public, max-age=31536000, immutable',
     });
