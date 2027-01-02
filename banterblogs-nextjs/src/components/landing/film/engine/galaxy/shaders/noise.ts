@@ -1,6 +1,8 @@
 import { PCG } from '../../hole/shaders/common';
 
 // Noise for what is made once while loading. Gradient noise with its slope beside it, and sums of it that are folded.
+// noised() is written after Inigo Quilez, iquilezles.org/articles/gradientnoise, and TURN is the turn between octaves of
+// his shaders. The code in his articles is under the MIT License (opensource.org/licenses/MIT), copyright Inigo Quilez.
 
 export const NOISE = /* glsl */ `
 ${PCG}
