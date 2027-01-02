@@ -19,6 +19,10 @@ const MANY = 40;
 const FROM_THE_STARS = /q = along \* along - own[\s\S]*void bend\(\) \{\s*if \(uWindow/;
 /** and only the two that draw the core from near */
 const BY_THE_CORE = /vec3 heartFrom/;
+/** what only the lines of light between the systems have */
+const THE_LINES = /uniform vec4 way\[/;
+/** of u, when the whole film is gone through: nothing is on screen for less */
+const STEP = 0.1;
 /** Frames enough to say that something does not happen: a film that may leave the opening has left it after seven to nine. */
 const NEVER = 30;
 /** ms: with everything to be made, on a machine that is busy with other tests */
@@ -133,6 +137,7 @@ describe('a film', () => {
   });
 
   // why: ../firstDraw.ts. A pass or a mesh that is new to the film has to be drawn once while it loads, like all the others.
+  // The workers here make no machines, and the lines join those: whether these are drawn early is asked by name.
   it.each(TIERS)('draws with each program once before it is seen, and so that the browser keeps it for the next visit (%s)', async (tier) => {
     const { started, gpu } = open({ tier });
     const film = await started;
@@ -143,6 +148,10 @@ describe('a film', () => {
     expect(draws.length).toBeGreaterThan(MANY);
     expect(draws.filter(({ area }) => area > THUMBNAIL).map(({ source }) => last(source))).toEqual([]);
     expect(draws.filter(({ isWhole, outputs }) => !isWhole && outputs < 2).map(({ source }) => last(source))).toEqual([]);
+    expect(draws.some(({ source }) => THE_LINES.test(source))).toBe(true);
+    // what was left out of the loading altogether has its first draw here
+    for (let u = 0; u <= FILM_END; u += STEP) film.debug.probe(u);
+    expect(gpu.firstDraws().slice(draws.length).map(({ source }) => last(source))).toEqual([]);
     film.dispose();
   });
 
