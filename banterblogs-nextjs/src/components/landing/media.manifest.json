@@ -1,0 +1,1369 @@
+{
+  "provisional": false,
+  "orientations": {
+    "portrait": {
+      "media": "(max-aspect-ratio: 4/5)"
+    },
+    "landscape": {
+      "media": null
+    }
+  },
+  "acts": {
+    "open": {
+      "rest": 0,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/open-portrait-540w.a133d4ce.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 82034
+            },
+            {
+              "src": "/landing/film/open-portrait-780w.1e8ce310.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 152863
+            },
+            {
+              "src": "/landing/film/open-portrait-1170w.5238c04a.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 287072
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/open-portrait-540w.867aaf5d.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 102002
+            },
+            {
+              "src": "/landing/film/open-portrait-780w.171f243e.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 195260
+            },
+            {
+              "src": "/landing/film/open-portrait-1170w.a1e4244e.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 373098
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/open-landscape-960w.017a4310.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 95685
+            },
+            {
+              "src": "/landing/film/open-landscape-1440w.c0361172.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 194634
+            },
+            {
+              "src": "/landing/film/open-landscape-2160w.f03afe87.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 365530
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/open-landscape-960w.5fa799a2.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 117186
+            },
+            {
+              "src": "/landing/film/open-landscape-1440w.da4fae16.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 243420
+            },
+            {
+              "src": "/landing/film/open-landscape-2160w.6b92e862.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 464560
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/open-portrait-hevc-1170x2364.85c8e947.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 11772046
+            },
+            {
+              "src": "/landing/film/open-portrait-small-936x1892.fefd7426.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 10912315
+            }
+          ]
+        }
+      }
+    },
+    "banterpacks": {
+      "rest": 1.4,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/banterpacks-portrait-540w.5d54fb65.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 76689
+            },
+            {
+              "src": "/landing/film/banterpacks-portrait-780w.1a8ea5d4.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 135149
+            },
+            {
+              "src": "/landing/film/banterpacks-portrait-1170w.a76d0120.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 245173
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/banterpacks-portrait-540w.7e835821.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 98446
+            },
+            {
+              "src": "/landing/film/banterpacks-portrait-780w.02dc3fa0.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 175324
+            },
+            {
+              "src": "/landing/film/banterpacks-portrait-1170w.470cec8a.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 320040
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/banterpacks-landscape-960w.01f0d5ab.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 71938
+            },
+            {
+              "src": "/landing/film/banterpacks-landscape-1440w.be076d76.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 138761
+            },
+            {
+              "src": "/landing/film/banterpacks-landscape-2160w.f47c45e6.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 255734
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/banterpacks-landscape-960w.cc605f55.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 91368
+            },
+            {
+              "src": "/landing/film/banterpacks-landscape-1440w.6852478d.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 178404
+            },
+            {
+              "src": "/landing/film/banterpacks-landscape-2160w.186f2b75.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 322658
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/banterpacks-portrait-hevc-1170x2364.d8c13fdf.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 19195921
+            },
+            {
+              "src": "/landing/film/banterpacks-portrait-small-936x1892.2ba9be24.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 13998911
+            }
+          ]
+        }
+      }
+    },
+    "banterhearts": {
+      "rest": 2.6,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/banterhearts-portrait-540w.390fdded.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 70167
+            },
+            {
+              "src": "/landing/film/banterhearts-portrait-780w.0da675df.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 116451
+            },
+            {
+              "src": "/landing/film/banterhearts-portrait-1170w.c2566136.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 211167
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/banterhearts-portrait-540w.289edd49.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 93764
+            },
+            {
+              "src": "/landing/film/banterhearts-portrait-780w.963af475.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 151890
+            },
+            {
+              "src": "/landing/film/banterhearts-portrait-1170w.35d6b162.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 263128
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/banterhearts-landscape-960w.0d87d959.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 78846
+            },
+            {
+              "src": "/landing/film/banterhearts-landscape-1440w.0b998e90.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 147933
+            },
+            {
+              "src": "/landing/film/banterhearts-landscape-2160w.f1922a14.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 265556
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/banterhearts-landscape-960w.3b2997ca.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 100462
+            },
+            {
+              "src": "/landing/film/banterhearts-landscape-1440w.f9da7dfd.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 186608
+            },
+            {
+              "src": "/landing/film/banterhearts-landscape-2160w.1e2a3be5.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 331750
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 210,
+          "sources": [
+            {
+              "src": "/landing/film/banterhearts-portrait-hevc-1170x2364.5a19b467.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 13800438
+            },
+            {
+              "src": "/landing/film/banterhearts-portrait-small-936x1892.97ac2836.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 10423718
+            }
+          ]
+        }
+      }
+    },
+    "chimera-multi-agent": {
+      "rest": 3.72,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-540w.33d19cdc.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 66229
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-780w.85ccf8e6.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 122176
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-1170w.703efdca.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 224483
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-540w.6c27b65a.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 83206
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-780w.679a4fc4.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 160002
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-1170w.e91bad7b.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 297684
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/chimera-multi-agent-landscape-960w.d821d8cf.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 100321
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-landscape-1440w.75fd5d99.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 199946
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-landscape-2160w.e8b89237.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 361712
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimera-multi-agent-landscape-960w.bdd4f0d7.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 124966
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-landscape-1440w.efe034e8.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 254062
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-landscape-2160w.66cc5e35.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 484132
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 210,
+          "sources": [
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-hevc-1170x2364.e59defef.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 11277444
+            },
+            {
+              "src": "/landing/film/chimera-multi-agent-portrait-small-936x1892.a2fa575a.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 9816707
+            }
+          ]
+        }
+      }
+    },
+    "jarvis-console": {
+      "rest": 4.7,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/jarvis-console-portrait-540w.c090f6bd.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 67674
+            },
+            {
+              "src": "/landing/film/jarvis-console-portrait-780w.62808c12.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 118698
+            },
+            {
+              "src": "/landing/film/jarvis-console-portrait-1170w.e546b04f.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 218753
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/jarvis-console-portrait-540w.49107b53.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 92346
+            },
+            {
+              "src": "/landing/film/jarvis-console-portrait-780w.5d7d0e44.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 160566
+            },
+            {
+              "src": "/landing/film/jarvis-console-portrait-1170w.f8b5bcc4.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 296854
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/jarvis-console-landscape-960w.24c15ca1.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 88770
+            },
+            {
+              "src": "/landing/film/jarvis-console-landscape-1440w.63e8edfe.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 162028
+            },
+            {
+              "src": "/landing/film/jarvis-console-landscape-2160w.426c8e95.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 295381
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/jarvis-console-landscape-960w.64d94927.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 120754
+            },
+            {
+              "src": "/landing/film/jarvis-console-landscape-1440w.b81c8928.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 214592
+            },
+            {
+              "src": "/landing/film/jarvis-console-landscape-2160w.fd58e973.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 387820
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/jarvis-console-portrait-hevc-1170x2364.aabf7a63.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 13305572
+            },
+            {
+              "src": "/landing/film/jarvis-console-portrait-small-936x1892.583c05dc.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 11548579
+            }
+          ]
+        }
+      }
+    },
+    "chimeraforge": {
+      "rest": 5.52,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/chimeraforge-portrait-540w.fe619172.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 102400
+            },
+            {
+              "src": "/landing/film/chimeraforge-portrait-780w.43914a06.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 180239
+            },
+            {
+              "src": "/landing/film/chimeraforge-portrait-1170w.8d293698.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 334433
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimeraforge-portrait-540w.618c32b6.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 149184
+            },
+            {
+              "src": "/landing/film/chimeraforge-portrait-780w.f3c5670d.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 262206
+            },
+            {
+              "src": "/landing/film/chimeraforge-portrait-1170w.19a47ef2.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 473866
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/chimeraforge-landscape-960w.b3c12a3e.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 86055
+            },
+            {
+              "src": "/landing/film/chimeraforge-landscape-1440w.4bf34fc2.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 162259
+            },
+            {
+              "src": "/landing/film/chimeraforge-landscape-2160w.46a74fb0.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 300455
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimeraforge-landscape-960w.1224ab1c.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 121764
+            },
+            {
+              "src": "/landing/film/chimeraforge-landscape-1440w.573f3022.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 225900
+            },
+            {
+              "src": "/landing/film/chimeraforge-landscape-2160w.4a05ef4c.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 416434
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 222,
+          "sources": [
+            {
+              "src": "/landing/film/chimeraforge-portrait-hevc-1170x2364.04005db1.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 13645920
+            },
+            {
+              "src": "/landing/film/chimeraforge-portrait-small-936x1892.acab5ed5.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 10831154
+            }
+          ]
+        }
+      }
+    },
+    "echo": {
+      "rest": 6.65,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/echo-portrait-540w.137425ad.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 88673
+            },
+            {
+              "src": "/landing/film/echo-portrait-780w.bf3814ba.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 160971
+            },
+            {
+              "src": "/landing/film/echo-portrait-1170w.e012c34c.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 289169
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/echo-portrait-540w.6350c920.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 107138
+            },
+            {
+              "src": "/landing/film/echo-portrait-780w.b9cafac1.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 196670
+            },
+            {
+              "src": "/landing/film/echo-portrait-1170w.1711b2e1.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 366096
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/echo-landscape-960w.e2b3e5c5.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 86517
+            },
+            {
+              "src": "/landing/film/echo-landscape-1440w.53a80206.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 167319
+            },
+            {
+              "src": "/landing/film/echo-landscape-2160w.dfba8dc8.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 300261
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/echo-landscape-960w.1b920dd2.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 103142
+            },
+            {
+              "src": "/landing/film/echo-landscape-1440w.5976d95c.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 206104
+            },
+            {
+              "src": "/landing/film/echo-landscape-2160w.3cf37157.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 380010
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/echo-portrait-hevc-1170x2364.2276769b.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 14827992
+            },
+            {
+              "src": "/landing/film/echo-portrait-small-936x1892.bd9dfc02.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 12099976
+            }
+          ]
+        }
+      }
+    },
+    "chimeradroid": {
+      "rest": 7.56,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/chimeradroid-portrait-540w.90401796.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 59088
+            },
+            {
+              "src": "/landing/film/chimeradroid-portrait-780w.05774f79.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 105619
+            },
+            {
+              "src": "/landing/film/chimeradroid-portrait-1170w.94de607b.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 194632
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimeradroid-portrait-540w.a1db27cc.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 74660
+            },
+            {
+              "src": "/landing/film/chimeradroid-portrait-780w.d27b18b5.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 134938
+            },
+            {
+              "src": "/landing/film/chimeradroid-portrait-1170w.a3342af6.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 241830
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/chimeradroid-landscape-960w.af850086.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 66698
+            },
+            {
+              "src": "/landing/film/chimeradroid-landscape-1440w.0061f4a2.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 126339
+            },
+            {
+              "src": "/landing/film/chimeradroid-landscape-2160w.1e94c6d0.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 229434
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimeradroid-landscape-960w.4da45df8.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 79818
+            },
+            {
+              "src": "/landing/film/chimeradroid-landscape-1440w.6280d840.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 157246
+            },
+            {
+              "src": "/landing/film/chimeradroid-landscape-2160w.a8b7ea72.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 279048
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/chimeradroid-portrait-hevc-1170x2364.0084e3ee.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 11171065
+            },
+            {
+              "src": "/landing/film/chimeradroid-portrait-small-936x1892.c2e87f51.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 10175304
+            }
+          ]
+        }
+      }
+    },
+    "project-wyvern": {
+      "rest": 8.52,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/project-wyvern-portrait-540w.63febfcf.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 72745
+            },
+            {
+              "src": "/landing/film/project-wyvern-portrait-780w.b4e6b5f7.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 132961
+            },
+            {
+              "src": "/landing/film/project-wyvern-portrait-1170w.438349f7.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 243638
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/project-wyvern-portrait-540w.10168e7a.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 93138
+            },
+            {
+              "src": "/landing/film/project-wyvern-portrait-780w.2860c6c1.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 170676
+            },
+            {
+              "src": "/landing/film/project-wyvern-portrait-1170w.0326f036.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 315414
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/project-wyvern-landscape-960w.bc29424d.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 67317
+            },
+            {
+              "src": "/landing/film/project-wyvern-landscape-1440w.a89fa039.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 132520
+            },
+            {
+              "src": "/landing/film/project-wyvern-landscape-2160w.9561f178.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 247203
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/project-wyvern-landscape-960w.481025e5.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 81214
+            },
+            {
+              "src": "/landing/film/project-wyvern-landscape-1440w.6e323ac5.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 166634
+            },
+            {
+              "src": "/landing/film/project-wyvern-landscape-2160w.ee19ea49.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 314400
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/project-wyvern-portrait-hevc-1170x2364.20831f1f.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 12787959
+            },
+            {
+              "src": "/landing/film/project-wyvern-portrait-small-936x1892.df629e74.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 10910019
+            }
+          ]
+        }
+      }
+    },
+    "chimera": {
+      "rest": 9.8,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/chimera-portrait-540w.7f3777c4.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 145563
+            },
+            {
+              "src": "/landing/film/chimera-portrait-780w.2afe0144.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 285669
+            },
+            {
+              "src": "/landing/film/chimera-portrait-1170w.7486c42d.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 580418
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimera-portrait-540w.2f35d19a.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 187064
+            },
+            {
+              "src": "/landing/film/chimera-portrait-780w.c22ade58.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 401382
+            },
+            {
+              "src": "/landing/film/chimera-portrait-1170w.18c00850.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 855230
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/chimera-landscape-960w.dbf260ec.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 123835
+            },
+            {
+              "src": "/landing/film/chimera-landscape-1440w.2f168701.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 261610
+            },
+            {
+              "src": "/landing/film/chimera-landscape-2160w.bb36d9df.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 527153
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/chimera-landscape-960w.09b6a500.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 156542
+            },
+            {
+              "src": "/landing/film/chimera-landscape-1440w.d9b878f1.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 365428
+            },
+            {
+              "src": "/landing/film/chimera-landscape-2160w.7b448eef.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 756866
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 210,
+          "sources": [
+            {
+              "src": "/landing/film/chimera-portrait-large-1170x2364.6cf0fbf1.mp4",
+              "type": "video/mp4; codecs=\"avc1.640032\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 48586669
+            },
+            {
+              "src": "/landing/film/chimera-portrait-small-936x1892.b720f6c3.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 38389620
+            }
+          ]
+        }
+      }
+    },
+    "gateway": {
+      "rest": 11.1,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/gateway-portrait-540w.ca51aa83.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 107729
+            },
+            {
+              "src": "/landing/film/gateway-portrait-780w.f1fc0fe3.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 196688
+            },
+            {
+              "src": "/landing/film/gateway-portrait-1170w.fe177e5d.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 361249
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/gateway-portrait-540w.7c56a061.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 152020
+            },
+            {
+              "src": "/landing/film/gateway-portrait-780w.390b0116.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 284476
+            },
+            {
+              "src": "/landing/film/gateway-portrait-1170w.dee03e92.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 527012
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/gateway-landscape-960w.d831175b.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 113421
+            },
+            {
+              "src": "/landing/film/gateway-landscape-1440w.644c5f66.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 220237
+            },
+            {
+              "src": "/landing/film/gateway-landscape-2160w.193231d9.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 402721
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/gateway-landscape-960w.7526261a.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 149658
+            },
+            {
+              "src": "/landing/film/gateway-landscape-1440w.cc2da0ac.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 306440
+            },
+            {
+              "src": "/landing/film/gateway-landscape-2160w.f24281e0.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 559664
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/gateway-portrait-hevc-1170x2364.7f9152da.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 14080140
+            },
+            {
+              "src": "/landing/film/gateway-portrait-small-936x1892.4671c716.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 8084137
+            }
+          ]
+        }
+      }
+    },
+    "this-site": {
+      "rest": 13.6,
+      "stills": {
+        "portrait": {
+          "avif": [
+            {
+              "src": "/landing/film/this-site-portrait-540w.4107f4f9.avif",
+              "width": 540,
+              "height": 1091,
+              "bytes": 81461
+            },
+            {
+              "src": "/landing/film/this-site-portrait-780w.5712380f.avif",
+              "width": 780,
+              "height": 1576,
+              "bytes": 152425
+            },
+            {
+              "src": "/landing/film/this-site-portrait-1170w.58dcae2c.avif",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 291708
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/this-site-portrait-540w.bf16244a.webp",
+              "width": 540,
+              "height": 1091,
+              "bytes": 106702
+            },
+            {
+              "src": "/landing/film/this-site-portrait-780w.91b2cc12.webp",
+              "width": 780,
+              "height": 1576,
+              "bytes": 205338
+            },
+            {
+              "src": "/landing/film/this-site-portrait-1170w.abe76003.webp",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 389804
+            }
+          ]
+        },
+        "landscape": {
+          "avif": [
+            {
+              "src": "/landing/film/this-site-landscape-960w.12e624d9.avif",
+              "width": 960,
+              "height": 563,
+              "bytes": 95728
+            },
+            {
+              "src": "/landing/film/this-site-landscape-1440w.59308b30.avif",
+              "width": 1440,
+              "height": 844,
+              "bytes": 189288
+            },
+            {
+              "src": "/landing/film/this-site-landscape-2160w.f3c98c43.avif",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 358304
+            }
+          ],
+          "webp": [
+            {
+              "src": "/landing/film/this-site-landscape-960w.eae24c18.webp",
+              "width": 960,
+              "height": 563,
+              "bytes": 128152
+            },
+            {
+              "src": "/landing/film/this-site-landscape-1440w.5bc5c5e6.webp",
+              "width": 1440,
+              "height": 844,
+              "bytes": 258030
+            },
+            {
+              "src": "/landing/film/this-site-landscape-2160w.c9e50089.webp",
+              "width": 2160,
+              "height": 1266,
+              "bytes": 502298
+            }
+          ]
+        }
+      },
+      "clip": {
+        "portrait": {
+          "width": 1170,
+          "height": 2364,
+          "fps": 30,
+          "frames": 240,
+          "sources": [
+            {
+              "src": "/landing/film/this-site-portrait-hevc-1170x2364.512da264.mp4",
+              "type": "video/mp4; codecs=\"hvc1.2.4.L153.90\"",
+              "width": 1170,
+              "height": 2364,
+              "bytes": 12650647
+            },
+            {
+              "src": "/landing/film/this-site-portrait-small-936x1892.22ca8447.mp4",
+              "type": "video/mp4; codecs=\"avc1.640029\"",
+              "width": 936,
+              "height": 1892,
+              "bytes": 11271891
+            }
+          ]
+        }
+      }
+    }
+  }
+}
