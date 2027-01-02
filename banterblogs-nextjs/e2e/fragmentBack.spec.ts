@@ -19,6 +19,7 @@ import {
 // /papers on screen (components/motion/fragmentHistory.ts).
 
 const LANDING_TOLERANCE_PX = 4;
+const LANDING_TIMEOUT_MS = 15_000;
 // the same content at the same place after Back or Forward
 const PLACE_TOLERANCE_PX = 8;
 
@@ -49,6 +50,15 @@ async function reach(page: Page, isMobile: boolean, href: string) {
   return link;
 }
 
+/** Where a jump's heading comes to rest, under the header. A slow machine can hold a smooth scroll on one frame for longer than settled() waits. */
+async function landed(page: Page, id: string) {
+  let top = Number.NaN;
+  await expect
+    .poll(async () => Math.abs((top = await headingTop(page, id)) - SCROLL_PADDING_PX), { message: `#${id} lands under the header`, timeout: LANDING_TIMEOUT_MS })
+    .toBeLessThanOrEqual(LANDING_TOLERANCE_PX);
+  return top;
+}
+
 // Follows a contents link. Returns the block that topped the view as it was
 // followed: where Back to the entry it leaves returns.
 async function jump(page: Page, isMobile: boolean, href: string) {
@@ -75,11 +85,9 @@ test.describe('contents links', () => {
     const middle = hrefs[Math.floor(hrefs.length / 2)];
 
     await jump(page, isMobile, middle);
-    const middleTop = await headingTop(page, decodeURIComponent(middle.slice(1)));
-    expect(Math.abs(middleTop - SCROLL_PADDING_PX), `${middle} landed at ${middleTop}`).toBeLessThanOrEqual(LANDING_TOLERANCE_PX);
+    await landed(page, decodeURIComponent(middle.slice(1)));
     const atMiddle = await jump(page, isMobile, '#references');
-    const referencesTop = await headingTop(page, 'references');
-    expect(Math.abs(referencesTop - SCROLL_PADDING_PX), `#references landed at ${referencesTop}`).toBeLessThanOrEqual(LANDING_TOLERANCE_PX);
+    const referencesTop = await landed(page, 'references');
 
     await leaveToPapers(page, isMobile);
     await page.goBack();
@@ -113,8 +121,7 @@ test.describe('a contents link followed from the keyboard', () => {
     await link.focus();
     await page.keyboard.press('Enter');
     await jumped(page, '#references');
-    const top = await headingTop(page, 'references');
-    expect(Math.abs(top - SCROLL_PADDING_PX), `#references landed at ${top}`).toBeLessThanOrEqual(LANDING_TOLERANCE_PX);
+    await landed(page, 'references');
     // the router's own mark on an entry it restores (Next's app-router __NA)
     await expect.poll(() => page.evaluate(() => Boolean(history.state?.__NA))).toBe(true);
   });
@@ -126,7 +133,6 @@ test.describe('contents links under reduced motion', () => {
   test('land their heading under the header', async ({ page, isMobile }) => {
     await page.goto(LONG_REPORT, { waitUntil: 'networkidle' });
     await jump(page, isMobile, '#references');
-    const top = await headingTop(page, 'references');
-    expect(Math.abs(top - SCROLL_PADDING_PX), `#references landed at ${top}`).toBeLessThanOrEqual(LANDING_TOLERANCE_PX);
+    await landed(page, 'references');
   });
 });

@@ -61,7 +61,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       # the runner's own uid, so the checkout and caches stay writable
       options: --user 1001
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       # e2e/__snapshots__ holds the baselines from an update_snapshots run
       # (regenerate the same way when a page changes on purpose)
