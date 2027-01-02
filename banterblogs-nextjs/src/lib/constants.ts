@@ -37,11 +37,18 @@ export const EXTERNAL_LINKS = {
  * /reports/compendium, /work, rss.xml) imports
  * these constants instead of carrying its own literal copy.
  */
+const MEASUREMENT_COUNT = 1_463_000;
+const MILLION = 1_000_000;
+// two decimals of a million, cut and never rounded up: with its "+" the short form is a floor too
+const MILLION_STEPS = 100;
+
 export const MEASUREMENTS = {
+  /** The number itself, rounded down to a thousand; everything else here is a way of writing it. */
+  COUNT: MEASUREMENT_COUNT,
   /** Long-form display, e.g. metadata descriptions and prose. Mirrors Banterhearts canonical exactly. */
-  DISPLAY: '1,463,000+',
-  /** Short-form display for stat tiles and pills (1.463M; 1.46M+ is a genuine floor here, not rounded up). */
-  SHORT: '1.46M+',
+  DISPLAY: `${MEASUREMENT_COUNT.toLocaleString('en-US')}+`,
+  /** Short-form display for stat tiles and pills. */
+  SHORT: `${(Math.floor((MEASUREMENT_COUNT / MILLION) * MILLION_STEPS) / MILLION_STEPS).toFixed(2)}M+`,
 } as const;
 
 export const REPORTS = {
